@@ -2,7 +2,7 @@
 
 A hotel room reservation system built with Java and Spring Boot. Guests search, book, and pay for rooms. Hotel staff manage bookings, check-in and check-out, billing, and room inventory. The application is designed with Object-Oriented Programming principles: Encapsulation, Inheritance, Polymorphism, Abstraction, and Composition.
 
-> **Status:** planning complete, development not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
+> **Status:** project skeleton in place, feature development not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
 
 ## Scope
 
@@ -69,4 +69,38 @@ src/main/java/com/hotel/reservation/
 
 ## Getting started
 
-Setup instructions will be added when the Spring Boot project is created.
+### Prerequisites
+
+- JDK 17 or newer (the project targets Java 17)
+- No separate Maven install is needed. Use the Maven wrapper (`mvnw`).
+
+### Build
+
+```
+./mvnw clean package        # macOS / Linux / Git Bash
+mvnw.cmd clean package      # Windows cmd / PowerShell
+```
+
+### Test
+
+```
+./mvnw clean test
+```
+
+### Run
+
+```
+./mvnw spring-boot:run
+```
+
+The app starts on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart).
+
+- Pages require login. Until user management is built, Spring Security prints a generated password in the console at startup. The username is `user`.
+- H2 console: <http://localhost:8080/h2-console> (JDBC URL `jdbc:h2:mem:hoteldb`, user `sa`, empty password).
+
+### Configuration
+
+- `application.properties`: settings shared by all profiles. `dev` is the default profile.
+- `application-dev.properties`: H2 database, SQL logging, and H2 console.
+
+If `JAVA_HOME` points to an older JDK, set it to JDK 17 or newer before running the wrapper.
