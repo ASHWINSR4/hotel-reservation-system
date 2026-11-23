@@ -95,7 +95,7 @@ mvnw.cmd clean package      # Windows cmd / PowerShell
 
 `spring-boot:run` starts the app on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart). A packaged jar does not use `dev` unless you pass `--spring.profiles.active=dev`, so the test accounts and the H2 console below never exist outside dev.
 
-Open <http://localhost:8080/login> to sign in.
+Open <http://localhost:8080/login> to sign in, or <http://localhost:8080/register> to create a customer account.
 
 ### Dev test users
 
@@ -113,13 +113,21 @@ Password for all four: `Dev#Password1` (set by `app.dev-seed.password` in `appli
 - Pages other than `/`, `/login`, static files and error pages need sign in. `/staff` is for receptionists and admins, `/admin` for admins only.
 - Sessions expire after 30 minutes of inactivity.
 - H2 console (dev only, no login): <http://localhost:8080/h2-console> with JDBC URL `jdbc:h2:mem:hoteldb`, user `sa`, empty password.
-- Not built yet: registration, password reset, account lockout, and admin user management.
+- Not built yet: email verification, account lockout, and admin user management.
+
+### Register, forgot password and reset
+
+- **Register** (`/register`): name, email, phone, password and confirm password. The email must be unique (letter case is ignored). Passwords need 8 to 72 characters with an uppercase letter, a lowercase letter and a number. New accounts are `CUSTOMER` and active straight away, and the form cannot choose a role.
+- **Forgot password** (`/forgot-password`): always shows the same message, whether or not the email has an account, and sends nothing for unknown or deactivated accounts.
+- **Reset** (`/reset-password?token=...`): links work once, expire after `app.password-reset.token-ttl` (30 minutes), and a new request replaces the earlier link. Only a SHA-256 hash of the token is stored.
+- **In the dev profile no email is sent.** The reset link is written to the console log, on a line starting `DEV ONLY: password reset link for ...`. Copy it into the browser. Outside dev the link is never logged, and nothing is sent until the email service (`feature/notifications`) exists.
+- `app.public-url` (default `http://localhost:8080`) is the address used to build the link.
 
 ### Configuration
 
 - `application.properties`: settings shared by all profiles, including the hotel details below and the session timeout.
 - `application-dev.properties`: H2 database, SQL logging, H2 console, and the dev seed password.
-- **Hotel name:** the placeholder "Hotel Name" is set once, in `app.hotel.name` in `application.properties`. The address, phone and email in the footer are the `app.hotel.*` values next to it.
+- **Hotel details:** the name ("GR PLAZA"), phone and email are set once, in `app.hotel.*` in `application.properties`. The header and footer read them from there, and no template repeats them. The address is still a placeholder.
 
 ### Look and feel
 
