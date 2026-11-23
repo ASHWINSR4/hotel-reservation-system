@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow" th:text="${status} ?: 'Error'">404</p>
+            <h1 class="hero-title" th:if="${status == 403}">Not allowed</h1>
+            <h1 class="hero-title" th:if="${status == 404}">Page not found</h1>
+            <h1 class="hero-title" th:unless="${status == 403 or status == 404}">Something went wrong</h1>
+            <p class="lead" th:if="${status == 403}">Your account does not have access to this page.</p>
+            <p class="lead" th:if="${status == 404}">We couldn't find the page you were looking for.</p>
+            <p class="lead" th:unless="${status == 403 or status == 404}">Please try again in a moment.</p>
+            <div class="hero-actions">
+                <a class="btn" th:href="@{/}">Back to home</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow">Management</p>
+            <h1 class="hero-title">Admin</h1>
+            <p class="lead">
+                Signed in as <strong th:text="${#authentication.principal.displayName}">Admin</strong>
+                <span class="badge" th:text="${#authentication.principal.role}">ADMIN</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="card placeholder-note">
+                <h2>Coming soon</h2>
+                <p>Rooms, rates, staff accounts and the audit log will be managed here. This page is a placeholder.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
