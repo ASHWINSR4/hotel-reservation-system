@@ -95,7 +95,7 @@ mvnw.cmd clean package      # Windows cmd / PowerShell
 
 The app starts on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart).
 
-- Pages require login. Until user management is built, Spring Security prints a generated password in the console at startup. The username is `user`.
+- In the `dev` profile every URL is open (no login), so you can browse without an account. Other profiles require login. Real users and roles come with `feature/user-management`.
 - H2 console: <http://localhost:8080/h2-console> (JDBC URL `jdbc:h2:mem:hoteldb`, user `sa`, empty password).
 
 ### Configuration
