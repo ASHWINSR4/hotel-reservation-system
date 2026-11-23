@@ -91,6 +91,11 @@ public class UserProfile extends BaseEntity {
         return active;
     }
 
+    /** Takes an already hashed password (never the plain text). */
+    public void changePasswordHash(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+    }
+
     public void deactivate() {
         this.active = false;
     }

@@ -116,7 +116,7 @@ class SignInTest {
         mvc.perform(get("/login").param("error", ""))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("We couldn't sign you in")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Hotel Name")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("GR PLAZA")));
     }
 
     @Test

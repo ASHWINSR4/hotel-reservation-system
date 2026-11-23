@@ -19,6 +19,12 @@
             <div class="alert alert-info" role="status" th:if="${param.expired}">
                 Your session expired. Please sign in again.
             </div>
+            <div class="alert alert-info" role="status" th:if="${param.registered}">
+                Your account is ready. Sign in to continue.
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.reset}">
+                Your password has been changed. Sign in with the new password.
+            </div>
 
             <form th:action="@{/login}" method="post" novalidate>
                 <div class="field">
@@ -33,6 +39,11 @@
                 </div>
                 <button class="btn btn-block" type="submit">Sign in</button>
             </form>
+
+            <ul class="auth-links">
+                <li><a th:href="@{/forgot-password}">Forgot password?</a></li>
+                <li>New here? <a th:href="@{/register}">Create an account</a></li>
+            </ul>
         </div>
     </section>
 </main>

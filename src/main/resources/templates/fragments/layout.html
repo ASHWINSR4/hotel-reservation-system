@@ -24,7 +24,13 @@
 <body>
 <header class="site-header" th:fragment="header">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="container">
+    <div class="topbar">
+        <div class="container">
+            <a th:href="'tel:' + ${@hotelProperties.phoneLink}" th:text="${@hotelProperties.phone}">+00 000 000 0000</a>
+            <a th:href="'mailto:' + ${@hotelProperties.email}" th:text="${@hotelProperties.email}">hello@example.com</a>
+        </div>
+    </div>
+    <div class="container main-bar">
         <a class="brand" th:href="@{/}" th:text="${@hotelProperties.name}">Hotel Name</a>
 
         <nav class="site-nav" aria-label="Main">
@@ -34,6 +40,7 @@
         </nav>
 
         <div class="header-actions">
+            <a class="btn btn-outline" th:href="@{/register}" sec:authorize="!isAuthenticated()">Register</a>
             <a class="btn" th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in</a>
             <span sec:authorize="isAuthenticated()" class="signed-in-as"
                   th:text="${#authentication.principal.displayName}">Guest name</span>
@@ -52,7 +59,7 @@
         </div>
         <address>
             <p th:text="${@hotelProperties.address}">123 Placeholder Street, City</p>
-            <p><a th:href="'tel:' + ${@hotelProperties.phone}" th:text="${@hotelProperties.phone}">+00 000 000 0000</a></p>
+            <p><a th:href="'tel:' + ${@hotelProperties.phoneLink}" th:text="${@hotelProperties.phone}">+00 000 000 0000</a></p>
             <p><a th:href="'mailto:' + ${@hotelProperties.email}" th:text="${@hotelProperties.email}">hello@example.com</a></p>
         </address>
     </div>
