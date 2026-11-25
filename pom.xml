@@ -18,6 +18,9 @@
 
     <properties>
         <java.version>17</java.version>
+        <!-- "mvnw spring-boot:run" starts in dev. Override with -Dspring-boot.run.profiles=local.
+             A packaged jar has no profile unless one is set. -->
+        <spring-boot.run.profiles>dev</spring-boot.run.profiles>
     </properties>
 
     <dependencies>
@@ -50,6 +53,19 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -68,12 +84,6 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <!-- "mvnw spring-boot:run" starts in dev; a packaged jar has no profile unless one is set. -->
-                    <profiles>
-                        <profile>dev</profile>
-                    </profiles>
-                </configuration>
             </plugin>
         </plugins>
     </build>
