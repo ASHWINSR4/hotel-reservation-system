@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow">Welcome</p>
+            <h1 class="hero-title" th:text="${@hotelProperties.name}">Hotel Name</h1>
+            <p class="lead" sec:authorize="!isAuthenticated()">
+                A calm place to rest. Sign in to manage your stay.
+            </p>
+            <p class="lead" sec:authorize="isAuthenticated()">
+                Welcome, <span th:text="${#authentication.principal.displayName}">Guest</span>.
+                You are signed in.
+            </p>
+            <div class="hero-actions" sec:authorize="!isAuthenticated()">
+                <a class="btn" th:href="@{/login}">Sign in</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="card placeholder-note">
+                <h2>Coming soon</h2>
+                <p>Room search and booking arrive in a later step. This page is a placeholder.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

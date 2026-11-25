@@ -2,7 +2,7 @@
 
 A hotel room reservation system built with Java and Spring Boot. Guests search, book, and pay for rooms. Hotel staff manage bookings, check-in and check-out, billing, and room inventory. The application is designed with Object-Oriented Programming principles: Encapsulation, Inheritance, Polymorphism, Abstraction, and Composition.
 
-> **Status:** project skeleton in place, feature development not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
+> **Status:** project skeleton and sign in are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
 
 ## Scope
 
@@ -93,14 +93,44 @@ mvnw.cmd clean package      # Windows cmd / PowerShell
 ./mvnw spring-boot:run
 ```
 
-The app starts on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart).
+`spring-boot:run` starts the app on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart). A packaged jar does not use `dev` unless you pass `--spring.profiles.active=dev`, so the test accounts and the H2 console below never exist outside dev.
 
-- In the `dev` profile every URL is open (no login), so you can browse without an account. Other profiles require login. Real users and roles come with `feature/user-management`.
-- H2 console: <http://localhost:8080/h2-console> (JDBC URL `jdbc:h2:mem:hoteldb`, user `sa`, empty password).
+Open <http://localhost:8080/login> to sign in, or <http://localhost:8080/register> to create a customer account.
+
+### Dev test users
+
+In the `dev` profile only, one user per role is created at startup. They all share this password. It is for local development only and is never created in any other profile.
+
+| Role | Email | Lands on |
+|---|---|---|
+| Customer | `customer@example.com` | `/` |
+| Receptionist | `receptionist@example.com` | `/staff` |
+| Housekeeping (V2) | `housekeeping@example.com` | `/` |
+| Admin | `admin@example.com` | `/admin` |
+
+Password for all four: `Dev#Password1` (set by `app.dev-seed.password` in `application-dev.properties`).
+
+- Pages other than `/`, `/login`, static files and error pages need sign in. `/staff` is for receptionists and admins, `/admin` for admins only.
+- Sessions expire after 30 minutes of inactivity.
+- H2 console (dev only, no login): <http://localhost:8080/h2-console> with JDBC URL `jdbc:h2:mem:hoteldb`, user `sa`, empty password.
+- Not built yet: email verification, account lockout, and admin user management.
+
+### Register, forgot password and reset
+
+- **Register** (`/register`): name, email, phone, password and confirm password. The email must be unique (letter case is ignored). Passwords need 8 to 72 characters with an uppercase letter, a lowercase letter and a number. New accounts are `CUSTOMER` and active straight away, and the form cannot choose a role.
+- **Forgot password** (`/forgot-password`): always shows the same message, whether or not the email has an account, and sends nothing for unknown or deactivated accounts.
+- **Reset** (`/reset-password?token=...`): links work once, expire after `app.password-reset.token-ttl` (30 minutes), and a new request replaces the earlier link. Only a SHA-256 hash of the token is stored.
+- **In the dev profile no email is sent.** The reset link is written to the console log, on a line starting `DEV ONLY: password reset link for ...`. Copy it into the browser. Outside dev the link is never logged, and nothing is sent until the email service (`feature/notifications`) exists.
+- `app.public-url` (default `http://localhost:8080`) is the address used to build the link.
 
 ### Configuration
 
-- `application.properties`: settings shared by all profiles. `dev` is the default profile.
-- `application-dev.properties`: H2 database, SQL logging, and H2 console.
+- `application.properties`: settings shared by all profiles, including the hotel details below and the session timeout.
+- `application-dev.properties`: H2 database, SQL logging, H2 console, and the dev seed password.
+- **Hotel details:** the name ("GR PLAZA"), phone and email are set once, in `app.hotel.*` in `application.properties`. The header and footer read them from there, and no template repeats them. The address is still a placeholder.
+
+### Look and feel
+
+All styling is in one file, `src/main/resources/static/css/app.css`, with the palette and fonts as CSS variables at the top. Pages share the header and footer in `templates/fragments/layout.html`. To add a photo behind the sign-in card, put an image in `src/main/resources/static/images/` and set `--auth-image: url("/images/your-photo.jpg");` in `app.css`.
 
 If `JAVA_HOME` points to an older JDK, set it to JDK 17 or newer before running the wrapper.

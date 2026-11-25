@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Front desk')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow">Staff area</p>
+            <h1 class="hero-title">Front desk</h1>
+            <p class="lead">
+                Signed in as <strong th:text="${#authentication.principal.displayName}">Staff</strong>
+                <span class="badge" th:text="${#authentication.principal.role}">RECEPTIONIST</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="card placeholder-note">
+                <h2>Coming soon</h2>
+                <p>Walk-in bookings, check-in and check-out will appear here. This page is a placeholder.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

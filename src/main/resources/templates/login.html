@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="auth">
+        <div class="auth-card">
+            <h1>Welcome back</h1>
+            <p class="subtitle">Sign in to your account.</p>
+
+            <div class="alert alert-error" role="alert" id="login-error" th:if="${param.error}">
+                We couldn't sign you in. Check your email and password, or contact the hotel if your account may be inactive.
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.logout}">
+                You have been signed out.
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.expired}">
+                Your session expired. Please sign in again.
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.registered}">
+                Your account is ready. Sign in to continue.
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.reset}">
+                Your password has been changed. Sign in with the new password.
+            </div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="username" required autofocus
+                           aria-describedby="login-error" th:attr="aria-invalid=${failed}">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                           aria-describedby="login-error" th:attr="aria-invalid=${failed}">
+                </div>
+                <button class="btn btn-block" type="submit">Sign in</button>
+            </form>
+
+            <ul class="auth-links">
+                <li><a th:href="@{/forgot-password}">Forgot password?</a></li>
+                <li>New here? <a th:href="@{/register}">Create an account</a></li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
