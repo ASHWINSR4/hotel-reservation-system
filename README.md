@@ -35,7 +35,7 @@ A hotel room reservation system built with Java and Spring Boot. Guests search, 
 | Framework | Spring Boot |
 | Build tool | Maven |
 | UI | Thymeleaf pages (to be confirmed) |
-| Database | H2 for development, PostgreSQL or MySQL later (to be confirmed) |
+| Database | H2 (in memory) for development and tests, MySQL 8 in the `local` profile; schema managed by Flyway |
 | Payments | Third-party gateway in sandbox mode |
 
 ## Architecture
@@ -93,9 +93,43 @@ mvnw.cmd clean package      # Windows cmd / PowerShell
 ./mvnw spring-boot:run
 ```
 
-`spring-boot:run` starts the app on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart). A packaged jar does not use `dev` unless you pass `--spring.profiles.active=dev`, so the test accounts and the H2 console below never exist outside dev.
+`spring-boot:run` starts the app on <http://localhost:8080> with the `dev` profile, which uses an in-memory H2 database (data is lost on restart). IntelliJ's Run button does not do this: set **Active profiles** to `dev` in the run configuration. A packaged jar does not use `dev` unless you pass `--spring.profiles.active=dev`, so the test accounts and the H2 console below never exist outside dev.
 
 Open <http://localhost:8080/login> to sign in, or <http://localhost:8080/register> to create a customer account.
+
+### Run with MySQL (`local` profile)
+
+You need a MySQL 8 server on `localhost:3306` with a database `hotel_db` and a user `hotel_app` that has all privileges on that database (Flyway creates the tables).
+
+1. In the project root, copy the example file:
+
+   ```
+   cp application-local.properties.example application-local.properties        # macOS / Linux / Git Bash
+   Copy-Item application-local.properties.example application-local.properties  # Windows PowerShell
+   ```
+
+2. In `application-local.properties`, replace `CHANGE_ME` with the password of `hotel_app`. This file is git-ignored. Never put the password in the example file or any other committed file.
+3. Start the app from the project root:
+
+   ```
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local        # macOS / Linux / Git Bash
+   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"  # Windows PowerShell
+   ```
+
+   In IntelliJ, set **Active profiles** to `local` in the run configuration and keep the working directory at the project root.
+
+- Use `local` on its own, not together with `dev`.
+- The `local` profile creates no test users. Register a customer at `/register`; there is no way to create staff or admin accounts in MySQL yet.
+- No email is sent and reset links are not logged, so password reset cannot be completed in this profile yet.
+- Startup fails if `application-local.properties` is missing.
+
+### Database migrations
+
+Flyway creates and updates the schema in every profile and in tests, using the scripts in `src/main/resources/db/migration`. Hibernate only validates that the entities match (`spring.jpa.hibernate.ddl-auto=validate`).
+
+- To change the schema, add a new file such as `V2__add_room_tables.sql`. Never edit a migration that has already run.
+- Write SQL that works on both MySQL 8 and H2, because tests and `dev` run on H2.
+- `src/test/resources/db/migration` holds tables needed only by tests.
 
 ### Dev test users
 
@@ -127,6 +161,7 @@ Password for all four: `Dev#Password1` (set by `app.dev-seed.password` in `appli
 
 - `application.properties`: settings shared by all profiles, including the hotel details below and the session timeout.
 - `application-dev.properties`: H2 database, SQL logging, H2 console, and the dev seed password.
+- `application-local.properties` (project root, git-ignored): MySQL URL, username and password for the `local` profile. Start from `application-local.properties.example`.
 - **Hotel details:** the name ("GR PLAZA"), phone and email are set once, in `app.hotel.*` in `application.properties`. The header and footer read them from there, and no template repeats them. The address is still a placeholder.
 
 ### Look and feel
