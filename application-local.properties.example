@@ -3,3 +3,11 @@
 spring.datasource.url=jdbc:mysql://localhost:3306/hotel_db?serverTimezone=Asia/Colombo
 spring.datasource.username=hotel_app
 spring.datasource.password=CHANGE_ME
+
+# First staff accounts, created at startup if missing. Use your own emails and passwords.
+# Passwords need 8 to 72 characters with an uppercase letter, a lowercase letter and a number,
+# so CHANGE_ME creates no account.
+app.bootstrap.admin.email=admin@example.com
+app.bootstrap.admin.password=CHANGE_ME
+app.bootstrap.receptionist.email=receptionist@example.com
+app.bootstrap.receptionist.password=CHANGE_ME

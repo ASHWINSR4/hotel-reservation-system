@@ -108,7 +108,7 @@ You need a MySQL 8 server on `localhost:3306` with a database `hotel_db` and a u
    Copy-Item application-local.properties.example application-local.properties  # Windows PowerShell
    ```
 
-2. In `application-local.properties`, replace `CHANGE_ME` with the password of `hotel_app`. This file is git-ignored. Never put the password in the example file or any other committed file.
+2. In `application-local.properties`, replace the first `CHANGE_ME` with the password of `hotel_app`, and set the staff account settings described below. This file is git-ignored. Never put the password in the example file or any other committed file.
 3. Start the app from the project root:
 
    ```
@@ -119,9 +119,24 @@ You need a MySQL 8 server on `localhost:3306` with a database `hotel_db` and a u
    In IntelliJ, set **Active profiles** to `local` in the run configuration and keep the working directory at the project root.
 
 - Use `local` on its own, not together with `dev`.
-- The `local` profile creates no test users. Register a customer at `/register`; there is no way to create staff or admin accounts in MySQL yet.
+- The `local` profile creates no dev test users. Register customers at `/register`; staff accounts come from the settings below.
 - No email is sent and reset links are not logged, so password reset cannot be completed in this profile yet.
 - Startup fails if `application-local.properties` is missing.
+
+### First admin and receptionist (`local` profile)
+
+At startup the `local` profile creates staff accounts from these settings in `application-local.properties`:
+
+| Setting | Used for |
+|---|---|
+| `app.bootstrap.admin.email`, `app.bootstrap.admin.password` | The first `ADMIN`. Created only if no admin account exists at all, including deactivated ones. |
+| `app.bootstrap.receptionist.email`, `app.bootstrap.receptionist.password` | One `RECEPTIONIST`. Created only if no account has this email. |
+
+- Passwords follow the register page rules: 8 to 72 characters with an uppercase letter, a lowercase letter and a number. The `CHANGE_ME` placeholder is refused.
+- An existing account is never changed: its password, role and status stay as they are. Editing a password here later does not reset it.
+- If a setting is missing or invalid, or the email belongs to an account with another role, a warning is logged, that account is skipped and the app still starts.
+- Passwords are stored as BCrypt hashes and are never logged.
+- Changing the receptionist email creates another receptionist at the next start.
 
 ### Database migrations
 
