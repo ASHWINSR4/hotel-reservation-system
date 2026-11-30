@@ -2,7 +2,7 @@
 
 A hotel room reservation system built with Java and Spring Boot. Guests search, book, and pay for rooms. Hotel staff manage bookings, check-in and check-out, billing, and room inventory. The application is designed with Object-Oriented Programming principles: Encapsulation, Inheritance, Polymorphism, Abstraction, and Composition.
 
-> **Status:** project skeleton and sign in are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
+> **Status:** project skeleton, sign in and the audit log are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
 
 ## Scope
 
@@ -97,6 +97,38 @@ mvnw.cmd clean package      # Windows cmd / PowerShell
 
 Open <http://localhost:8080/login> to sign in, or <http://localhost:8080/register> to create a customer account.
 
+### Running the app on Windows
+
+- **Start the app in only one way at a time:** a script, an IntelliJ run configuration or a Maven command. They all use port 8080, so a second start fails with "Port 8080 was already in use".
+- **Never combine the `dev` and `local` profiles.** `dev` uses the in-memory H2 database; `local` uses MySQL and needs the setup in the next section.
+- For MySQL, pick a `local` option below. A plain `mvnw spring-boot:run` starts `dev`.
+
+#### Scripts
+
+PowerShell may block scripts at first. Allow your own local scripts once:
+
+```
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Then, from the project root, run one of:
+
+```
+.\run-dev.ps1      # dev profile
+.\run-local.ps1    # local profile
+```
+
+Each script first force-stops **any** process listening on port 8080, whether or not it is this app, says what it stopped, and then starts the app. This also means running one script ends an app started by the other, or from IntelliJ. A force stop skips graceful shutdown. Press `Ctrl+C` to stop the app.
+
+#### IntelliJ IDEA
+
+The `.run` folder holds two shared run configurations. Choose **HotelReservation (local)** or **HotelReservation (dev)** in the run configuration list at the top of the window, then press Run. Each sets its own active profile and runs from the project root.
+
+- Stop the app with the red stop button before starting it another way. Press it once and wait: requests in progress get up to 10 seconds to finish. Pressing it again may kill the app at once.
+- IntelliJ does not free port 8080. If it is taken, stop the other app first.
+- Use these two configurations, not one IntelliJ generated itself (such as `HotelReservationApplication`), which may have no profile set.
+- They are Spring Boot run configurations, which need IntelliJ IDEA with Spring support (an Ultimate subscription).
+
 ### Run with MySQL (`local` profile)
 
 You need a MySQL 8 server on `localhost:3306` with a database `hotel_db` and a user `hotel_app` that has all privileges on that database (Flyway creates the tables).
@@ -171,6 +203,15 @@ Password for all four: `Dev#Password1` (set by `app.dev-seed.password` in `appli
 - **Reset** (`/reset-password?token=...`): links work once, expire after `app.password-reset.token-ttl` (30 minutes), and a new request replaces the earlier link. Only a SHA-256 hash of the token is stored.
 - **In the dev profile no email is sent.** The reset link is written to the console log, on a line starting `DEV ONLY: password reset link for ...`. Copy it into the browser. Outside dev the link is never logged, and nothing is sent until the email service (`feature/notifications`) exists.
 - `app.public-url` (default `http://localhost:8080`) is the address used to build the link.
+
+### Audit log
+
+Admins see the log at `/admin/audit` (also linked from `/admin`), newest first, 20 entries per page, in the hotel's time zone. Receptionists and customers get a 403.
+
+- Recorded today: successful sign-in, failed sign-in, customer registration and password reset requested.
+- The log is append-only: the application has no way to edit or delete an entry.
+- Services add entries with `AuditService.record(...)`. Pass a short fixed description, and never passwords, hashes, tokens or card data. Text that looks like one of these is masked, but that is only a safety net.
+- A typed sign-in name or reset address that is not shaped like an email is not stored.
 
 ### Configuration
 

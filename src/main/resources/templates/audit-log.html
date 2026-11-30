@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Audit log')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Management</p>
+            <h1>Audit log</h1>
+            <p class="lead">
+                Who did what, and when. Newest first. Times are in <span th:text="${zone}">UTC</span>.
+                Entries cannot be changed or deleted.
+            </p>
+
+            <div class="card placeholder-note" th:if="${rows.empty}">
+                <p th:if="${rows.totalElements == 0}">Nothing has been recorded yet.</p>
+                <p th:if="${rows.totalElements > 0}">There are no entries on this page.
+                    <a th:href="@{/admin/audit}">Go to the latest entries</a></p>
+            </div>
+
+            <div class="table-wrap" th:unless="${rows.empty}" tabindex="0" role="region"
+                 aria-label="Audit log entries">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Record</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${rows.content}">
+                        <td class="nowrap" th:text="${row.time}">1 Jan 2026, 09:00:00</td>
+                        <td>
+                            <span th:text="${row.actorEmail} ?: 'Unknown'">guest@example.com</span>
+                            <span class="cell-note" th:if="${row.actorUserId != null}"
+                                  th:text="'User #' + ${row.actorUserId}">User #1</span>
+                        </td>
+                        <td th:text="${row.action}">Signed in</td>
+                        <td class="nowrap">
+                            <span th:if="${row.entityType != null}"
+                                  th:text="${row.entityType} + (${row.entityId != null} ? ' #' + ${row.entityId} : '')">UserProfile #1</span>
+                        </td>
+                        <td th:text="${row.details}">Details</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="pagination" aria-label="Audit log pages" th:if="${!rows.empty and rows.totalPages > 1}">
+                <a class="btn btn-outline" th:if="${rows.hasPrevious()}"
+                   th:href="@{/admin/audit(page=${rows.number - 1})}" rel="prev">Newer</a>
+                <span th:text="'Page ' + ${rows.number + 1} + ' of ' + ${rows.totalPages}">Page 1 of 1</span>
+                <a class="btn btn-outline" th:if="${rows.hasNext()}"
+                   th:href="@{/admin/audit(page=${rows.number + 1})}" rel="next">Older</a>
+            </nav>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
