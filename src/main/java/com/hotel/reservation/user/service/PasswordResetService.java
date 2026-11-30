@@ -17,6 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.hotel.reservation.audit.AuditAction;
+import com.hotel.reservation.audit.AuditService;
 import com.hotel.reservation.notification.PasswordResetNotifier;
 import com.hotel.reservation.user.model.PasswordResetToken;
 import com.hotel.reservation.user.model.UserProfile;
@@ -36,10 +38,11 @@ public class PasswordResetService {
     private final PasswordResetNotifier notifier;
     private final PasswordResetProperties properties;
     private final Clock clock;
+    private final AuditService audit;
     private final String publicUrl;
 
     public PasswordResetService(UserRepository users, PasswordResetTokenRepository tokens, PasswordEncoder encoder,
-            PasswordResetNotifier notifier, PasswordResetProperties properties, Clock clock,
+            PasswordResetNotifier notifier, PasswordResetProperties properties, Clock clock, AuditService audit,
             @Value("${app.public-url}") String publicUrl) {
         this.users = users;
         this.tokens = tokens;
@@ -47,6 +50,7 @@ public class PasswordResetService {
         this.notifier = notifier;
         this.properties = properties;
         this.clock = clock;
+        this.audit = audit;
         this.publicUrl = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
     }
 
@@ -60,6 +64,9 @@ public class PasswordResetService {
 
         Optional<UserProfile> found = users.findByEmail(UserProfile.normalise(email)).filter(UserProfile::isActive);
         if (found.isEmpty()) {
+            // Recorded for admins only; the person asking still gets the same answer.
+            audit.record(AuditAction.PASSWORD_RESET_REQUESTED, null, email, null, null,
+                    "No active account for this email; no link created");
             return;
         }
         UserProfile user = found.get();
@@ -68,6 +75,9 @@ public class PasswordResetService {
         tokens.deleteByUser(user);
         String rawToken = newToken();
         tokens.save(new PasswordResetToken(user, hash(rawToken), clock.instant().plus(properties.getTokenTtl())));
+        // The requester is not signed in, so there is no actor id. The link itself is never recorded.
+        audit.record(AuditAction.PASSWORD_RESET_REQUESTED, null, user.getEmail(), "UserProfile", user.getId(),
+                "Reset link created");
 
         try {
             notifier.sendResetLink(user.getEmail(), publicUrl + "/reset-password?token=" + rawToken);

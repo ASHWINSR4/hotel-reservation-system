@@ -2,7 +2,7 @@
 
 A hotel room reservation system built with Java and Spring Boot. Guests search, book, and pay for rooms. Hotel staff manage bookings, check-in and check-out, billing, and room inventory. The application is designed with Object-Oriented Programming principles: Encapsulation, Inheritance, Polymorphism, Abstraction, and Composition.
 
-> **Status:** project skeleton and sign in are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
+> **Status:** project skeleton, sign in and the audit log are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
 
 ## Scope
 
@@ -171,6 +171,15 @@ Password for all four: `Dev#Password1` (set by `app.dev-seed.password` in `appli
 - **Reset** (`/reset-password?token=...`): links work once, expire after `app.password-reset.token-ttl` (30 minutes), and a new request replaces the earlier link. Only a SHA-256 hash of the token is stored.
 - **In the dev profile no email is sent.** The reset link is written to the console log, on a line starting `DEV ONLY: password reset link for ...`. Copy it into the browser. Outside dev the link is never logged, and nothing is sent until the email service (`feature/notifications`) exists.
 - `app.public-url` (default `http://localhost:8080`) is the address used to build the link.
+
+### Audit log
+
+Admins see the log at `/admin/audit` (also linked from `/admin`), newest first, 20 entries per page, in the hotel's time zone. Receptionists and customers get a 403.
+
+- Recorded today: successful sign-in, failed sign-in, customer registration and password reset requested.
+- The log is append-only: the application has no way to edit or delete an entry.
+- Services add entries with `AuditService.record(...)`. Pass a short fixed description, and never passwords, hashes, tokens or card data. Text that looks like one of these is masked, but that is only a safety net.
+- A typed sign-in name or reset address that is not shaped like an email is not stored.
 
 ### Configuration
 

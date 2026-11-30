@@ -13,14 +13,20 @@ public class AppUserDetails extends User {
 
     private static final long serialVersionUID = 1L;
 
+    private final Long userId;
     private final String displayName;
     private final Role role;
 
     public AppUserDetails(UserProfile user) {
         super(user.getEmail(), user.getPasswordHash(), user.isActive(), true, true, true,
                 List.of(new SimpleGrantedAuthority(user.getRole().authority())));
+        this.userId = user.getId();
         this.displayName = user.getName();
         this.role = user.getRole();
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     public String getDisplayName() {
