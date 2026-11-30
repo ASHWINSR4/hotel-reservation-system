@@ -99,7 +99,11 @@ Open <http://localhost:8080/login> to sign in, or <http://localhost:8080/registe
 
 ### Running the app on Windows
 
-Use the `dev` and `local` profiles one at a time, never together. `dev` uses the in-memory H2 database; `local` uses MySQL and needs the setup in the next section.
+- **Start the app in only one way at a time:** a script, an IntelliJ run configuration or a Maven command. They all use port 8080, so a second start fails with "Port 8080 was already in use".
+- **Never combine the `dev` and `local` profiles.** `dev` uses the in-memory H2 database; `local` uses MySQL and needs the setup in the next section.
+- For MySQL, pick a `local` option below. A plain `mvnw spring-boot:run` starts `dev`.
+
+#### Scripts
 
 PowerShell may block scripts at first. Allow your own local scripts once:
 
@@ -114,7 +118,16 @@ Then, from the project root, run one of:
 .\run-local.ps1    # local profile
 ```
 
-Each script first force-stops **any** process listening on port 8080, whether or not it is this app, says what it stopped, and then starts the app. This also means running one script ends an app started by the other. Press `Ctrl+C` to stop the app.
+Each script first force-stops **any** process listening on port 8080, whether or not it is this app, says what it stopped, and then starts the app. This also means running one script ends an app started by the other, or from IntelliJ. A force stop skips graceful shutdown. Press `Ctrl+C` to stop the app.
+
+#### IntelliJ IDEA
+
+The `.run` folder holds two shared run configurations. Choose **HotelReservation (local)** or **HotelReservation (dev)** in the run configuration list at the top of the window, then press Run. Each sets its own active profile and runs from the project root.
+
+- Stop the app with the red stop button before starting it another way. Press it once and wait: requests in progress get up to 10 seconds to finish. Pressing it again may kill the app at once.
+- IntelliJ does not free port 8080. If it is taken, stop the other app first.
+- Use these two configurations, not one IntelliJ generated itself (such as `HotelReservationApplication`), which may have no profile set.
+- They are Spring Boot run configurations, which need IntelliJ IDEA with Spring support (an Ultimate subscription).
 
 ### Run with MySQL (`local` profile)
 
