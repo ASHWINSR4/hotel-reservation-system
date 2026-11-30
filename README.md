@@ -97,6 +97,25 @@ mvnw.cmd clean package      # Windows cmd / PowerShell
 
 Open <http://localhost:8080/login> to sign in, or <http://localhost:8080/register> to create a customer account.
 
+### Running the app on Windows
+
+Use the `dev` and `local` profiles one at a time, never together. `dev` uses the in-memory H2 database; `local` uses MySQL and needs the setup in the next section.
+
+PowerShell may block scripts at first. Allow your own local scripts once:
+
+```
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Then, from the project root, run one of:
+
+```
+.\run-dev.ps1      # dev profile
+.\run-local.ps1    # local profile
+```
+
+Each script first force-stops **any** process listening on port 8080, whether or not it is this app, says what it stopped, and then starts the app. This also means running one script ends an app started by the other. Press `Ctrl+C` to stop the app.
+
 ### Run with MySQL (`local` profile)
 
 You need a MySQL 8 server on `localhost:3306` with a database `hotel_db` and a user `hotel_app` that has all privileges on that database (Flyway creates the tables).
