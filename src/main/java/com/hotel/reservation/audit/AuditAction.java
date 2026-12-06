@@ -15,7 +15,10 @@ public enum AuditAction {
     ROOM_DEACTIVATED("Room deactivated"),
     ROOM_REACTIVATED("Room reactivated"),
     ROOM_MARKED_OUT_OF_SERVICE("Room marked out of service"),
-    ROOM_MARKED_AVAILABLE("Room marked available");
+    ROOM_MARKED_AVAILABLE("Room marked available"),
+    BOOKING_CREATED("Booking created"),
+    BOOKING_CONFIRMED("Booking confirmed"),
+    BOOKING_CANCELLED("Booking cancelled");
 
     private final String label;
 
