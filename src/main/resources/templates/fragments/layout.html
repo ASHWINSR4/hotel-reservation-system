@@ -35,6 +35,7 @@
 
         <nav class="site-nav" aria-label="Main">
             <a class="nav-link" th:href="@{/}">Home</a>
+            <a class="nav-link" th:href="@{/bookings}" sec:authorize="hasRole('CUSTOMER')">My bookings</a>
             <a class="nav-link" th:href="@{/staff}" sec:authorize="hasAnyRole('RECEPTIONIST','ADMIN')">Front desk</a>
             <a class="nav-link" th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
         </nav>

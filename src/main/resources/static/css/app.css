@@ -386,6 +386,53 @@ main {
     margin-top: 1.5rem;
 }
 
+/* ---------- Booking ---------- */
+
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0 1rem;
+    align-items: end;
+}
+
+.offer-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.offer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.offer-info { flex: 1 1 18rem; }
+
+.offer-info h3 { margin-bottom: 0.25rem; }
+
+.offer-price { text-align: right; }
+
+.price {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+}
+
+.summary-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.4rem 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.summary-list dt { color: var(--muted); }
+
+.summary-list dd { margin: 0; }
+
 /* ---------- Sign in ---------- */
 
 .auth {

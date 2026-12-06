@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review your booking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Book your stay</p>
+            <h1>Review your booking</h1>
+
+            <div class="card form-card">
+                <h2 th:text="${offer.roomType.name}">Standard</h2>
+                <dl class="summary-list">
+                    <dt>Check-in</dt>
+                    <dd th:text="${#temporals.format(form.checkIn, 'EEE d MMM yyyy')}">Mon 1 Jan 2026</dd>
+                    <dt>Check-out</dt>
+                    <dd th:text="${#temporals.format(form.checkOut, 'EEE d MMM yyyy')}">Wed 3 Jan 2026</dd>
+                    <dt>Guests</dt>
+                    <dd th:text="${form.guests}">2</dd>
+                    <dt>Nights</dt>
+                    <dd th:text="${offer.nights}">2</dd>
+                    <dt>Rate per night</dt>
+                    <dd th:text="${#numbers.formatDecimal(offer.roomType.nightlyRate, 1, 'COMMA', 2, 'POINT')}">100.00</dd>
+                    <dt>Total</dt>
+                    <dd class="price" th:text="${#numbers.formatDecimal(offer.total, 1, 'COMMA', 2, 'POINT')}">200.00</dd>
+                </dl>
+                <p class="field-hint">
+                    Your room is held for <span th:text="${@bookingProperties.holdMinutes}">30</span> minutes
+                    after you book. A room number is given when you check in.
+                </p>
+
+                <form method="post" th:action="@{/bookings}">
+                    <input type="hidden" name="roomTypeId" th:value="${offer.roomType.id}">
+                    <input type="hidden" name="checkIn" th:value="${form.checkIn}">
+                    <input type="hidden" name="checkOut" th:value="${form.checkOut}">
+                    <input type="hidden" name="guests" th:value="${form.guests}">
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Confirm booking</button>
+                        <a class="btn btn-outline"
+                           th:href="@{/bookings/search(checkIn=${form.checkIn},checkOut=${form.checkOut},guests=${form.guests})}">Back to results</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
