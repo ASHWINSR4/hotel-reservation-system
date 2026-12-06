@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="hero">
+        <div class="container">
+            <p class="eyebrow">Management</p>
+            <h1 class="hero-title">Admin</h1>
+            <p class="lead">
+                Signed in as <strong th:text="${#authentication.principal.displayName}">Admin</strong>
+                <span class="badge" th:text="${#authentication.principal.role}">ADMIN</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="card placeholder-note">
+                <h2>Audit log</h2>
+                <p>See sign-ins, registrations and password reset requests.</p>
+                <a class="btn" th:href="@{/admin/audit}">View audit log</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="card placeholder-note">
+                <h2>Room types and rooms</h2>
+                <p>Set the room types and nightly rates, and add or deactivate rooms.</p>
+                <div class="page-actions">
+                    <a class="btn" th:href="@{/admin/room-types}">Room types</a>
+                    <a class="btn" th:href="@{/admin/rooms}">Rooms</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="card placeholder-note">
+                <h2>Coming soon</h2>
+                <p>Staff accounts will be managed here.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Your stays</p>
+            <h1>My bookings</h1>
+
+            <div class="alert alert-info" role="status" th:if="${message}" th:text="${message}">Done.</div>
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
+            <div class="page-actions">
+                <a class="btn" th:href="@{/bookings/search}">Find a room</a>
+            </div>
+
+            <div class="card placeholder-note" th:if="${bookings.empty}">
+                <p>You have no bookings yet.</p>
+            </div>
+
+            <div class="table-wrap" th:unless="${bookings.empty}" tabindex="0" role="region" aria-label="My bookings">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Room type</th>
+                        <th scope="col">Stay</th>
+                        <th scope="col">Guests</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td class="nowrap"><a th:href="@{/bookings/{id}(id=${b.id})}" th:text="${b.reference}">BK-000001</a></td>
+                        <td th:text="${b.roomType.name}">Standard</td>
+                        <td>
+                            <span th:text="${#temporals.format(b.checkIn, 'd MMM yyyy')} + ' to ' + ${#temporals.format(b.checkOut, 'd MMM yyyy')}">1 Jan 2026 to 3 Jan 2026</span>
+                            <span class="cell-note" th:text="${b.nights} + (${b.nights == 1} ? ' night' : ' nights')">2 nights</span>
+                        </td>
+                        <td th:text="${b.guests}">2</td>
+                        <td class="nowrap" th:text="${#numbers.formatDecimal(b.totalAmount, 1, 'COMMA', 2, 'POINT')}">200.00</td>
+                        <td>
+                            <span class="badge" th:classappend="${b.status.name() == 'CANCELLED' ? 'badge-muted' : ''}"
+                                  th:text="${b.status.label}">Pending</span>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-small btn-outline" th:href="@{/bookings/{id}(id=${b.id})}"
+                                   th:attr="aria-label='View booking ' + ${b.reference}">View</a>
+                                <a class="btn btn-small btn-outline" th:if="${b.cancellable}"
+                                   th:href="@{/bookings/{id}/cancel(id=${b.id})}"
+                                   th:attr="aria-label='Cancel booking ' + ${b.reference}">Cancel</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

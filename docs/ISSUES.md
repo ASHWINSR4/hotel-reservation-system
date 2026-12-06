@@ -36,24 +36,24 @@ PRD references point to [PRD.md](PRD.md).
 
 ## M3: Room & Inventory (PRD 2.2)
 
-- [ ] Flow A: Add a room type (with nightly rate) `V1` `backend` `frontend`
-- [ ] Flow B: Edit and deactivate a room type `V1` `backend` `frontend`
-- [ ] Flow C: Add a room `V1` `backend` `frontend`
-- [ ] Flow D: Edit and deactivate a room, blocked when future reservations exist `V1` `backend` `frontend`
+- [x] Flow A: Add a room type (with nightly rate) `V1` `backend` `frontend`
+- [x] Flow B: Edit and deactivate a room type `V1` `backend` `frontend`
+- [x] Flow C: Add a room `V1` `backend` `frontend`
+- [ ] Flow D: Edit and deactivate a room, blocked when future reservations exist `V1` `backend` `frontend` (edit and deactivate are done; the reservation check comes with bookings)
 - [ ] Flow E: Block a room for a date range `V1` `backend` `frontend`
-- [ ] Room statuses: Available, Reserved, Occupied, Cleaning, Out of service `V1` `backend`
+- [ ] Room statuses: Available, Reserved, Occupied, Cleaning, Out of service `V1` `backend` (Available and Out of service are done)
 
 ## M4: Booking (PRD 2.4)
 
-- [ ] Search and availability by dates, guests, and rooms `V1` `backend` `frontend`
-- [ ] Flow A: Customer books a room type with price breakdown `V1` `backend` `frontend`
-- [ ] Temporary room hold and scheduled release of expired holds `V1` `backend`
-- [ ] Double booking prevention under concurrent requests `V1` `backend` `test`
+- [x] Search and availability by dates, guests, and rooms `V1` `backend` `frontend` (one room per booking for now)
+- [x] Flow A: Customer books a room type with price breakdown `V1` `backend` `frontend` (payment comes in M5)
+- [x] Temporary room hold and scheduled release of expired holds `V1` `backend` (an expired hold stops counting in the availability query, so no scheduled job; the row stays pending)
+- [x] Double booking prevention under concurrent requests `V1` `backend` `test`
 - [ ] Flow B: Staff creates a walk-in or phone booking `V1` `backend` `frontend`
 - [ ] Flow C: Modify a booking `V1` `backend` `frontend`
-- [ ] Flow D: Cancel a booking with the cancellation rule `V1` `backend` `frontend`
-- [ ] Date validation: check-out after check-in, no past dates, maximum stay `V1` `backend` `test`
-- [ ] Snapshot rate and cancellation rule on each booking `V1` `backend`
+- [x] Flow D: Cancel a booking with the cancellation rule `V1` `backend` `frontend` (the fee is recorded; refunds come with M5)
+- [x] Date validation: check-out after check-in, no past dates, maximum stay `V1` `backend` `test`
+- [ ] Snapshot rate and cancellation rule on each booking `V1` `backend` (the rate is copied; the cancellation rule is read from settings when cancelling)
 
 ## M5: Payment Processing (PRD 2.3)
 
