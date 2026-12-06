@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Front desk</p>
+            <h1>Bookings</h1>
+            <p class="lead">A read-only list of every booking, newest first.</p>
+
+            <div class="page-actions">
+                <a class="btn btn-outline" th:href="@{/staff}">Front desk home</a>
+            </div>
+
+            <div class="card placeholder-note" th:if="${rows.empty}">
+                <p>There are no bookings yet.</p>
+            </div>
+
+            <div class="table-wrap" th:unless="${rows.empty}" tabindex="0" role="region" aria-label="Bookings">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Guest</th>
+                        <th scope="col">Room type</th>
+                        <th scope="col">Stay</th>
+                        <th scope="col">Guests</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Booked</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${rows}">
+                        <td class="nowrap"><strong th:text="${row.reference}">BK-000001</strong></td>
+                        <td>
+                            <span th:text="${row.customerName}">Guest</span>
+                            <span class="cell-note" th:text="${row.customerEmail}">guest@example.com</span>
+                        </td>
+                        <td th:text="${row.roomType}">Standard</td>
+                        <td>
+                            <span th:text="${#temporals.format(row.checkIn, 'd MMM yyyy')} + ' to ' + ${#temporals.format(row.checkOut, 'd MMM yyyy')}">1 Jan 2026 to 3 Jan 2026</span>
+                            <span class="cell-note" th:text="${row.nights} + (${row.nights == 1} ? ' night' : ' nights')">2 nights</span>
+                        </td>
+                        <td th:text="${row.guests}">2</td>
+                        <td class="nowrap">
+                            <span th:text="${#numbers.formatDecimal(row.total, 1, 'COMMA', 2, 'POINT')}">200.00</span>
+                            <span class="cell-note" th:if="${row.cancellationFee.signum() > 0}"
+                                  th:text="'Cancellation fee ' + ${#numbers.formatDecimal(row.cancellationFee, 1, 'COMMA', 2, 'POINT')}">Fee</span>
+                        </td>
+                        <td><span class="badge" th:classappend="${row.status == 'Cancelled'} ? 'badge-muted'" th:text="${row.status}">Pending</span></td>
+                        <td class="nowrap" th:text="${row.bookedAt}">1 Jan 2026, 10:00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

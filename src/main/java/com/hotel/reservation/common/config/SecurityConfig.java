@@ -43,6 +43,7 @@ public class SecurityConfig {
                                 "/register", "/forgot-password", "/reset-password").permitAll()
                         .requestMatchers("/staff/**").hasAnyRole(Role.RECEPTIONIST.name(), Role.ADMIN.name())
                         .requestMatchers("/admin/**").hasRole(Role.ADMIN.name())
+                        .requestMatchers("/bookings/**").hasRole(Role.CUSTOMER.name())
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

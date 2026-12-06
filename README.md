@@ -213,6 +213,16 @@ Admins see the log at `/admin/audit` (also linked from `/admin`), newest first, 
 - Services add entries with `AuditService.record(...)`. Pass a short fixed description, and never passwords, hashes, tokens or card data. Text that looks like one of these is masked, but that is only a safety net.
 - A typed sign-in name or reset address that is not shaped like an email is not stored.
 
+### Booking
+
+Customers search from the home page, review, and book at `/bookings/search`. They see their own bookings and cancel them at `/bookings`. Receptionists and admins get a read-only list at `/staff/bookings`. A guest books a room type, and the room number is assigned at check-in, later.
+
+- **Rules:** check-in today or later, check-out after check-in, at most 30 nights (`app.booking.max-nights`), and guests up to what the room type sleeps.
+- **Availability:** active rooms that are Available, minus bookings that overlap the dates. A guest leaving the day another arrives does not overlap. Booking locks the room type's row, so two guests cannot take the last room.
+- **Holds:** a new booking is Pending and holds its room for `app.booking.hold-minutes` (30). After that it stops counting. Payment will confirm it later, through `BookingService.confirm`; there is no screen for that yet.
+- **Cancellation:** free until 24 hours before check-in at `app.booking.checkin-time` (14:00 hotel time). After that the fee is one night's rate. The fee is recorded on the booking; nothing is charged or refunded yet.
+- **Audit:** bookings created, confirmed and cancelled are written to the audit log.
+
 ### Rooms and room types
 
 Admins manage them at `/admin/room-types` and `/admin/rooms` (linked from `/admin`): add, edit, deactivate and reactivate, and mark a room out of service. Receptionists get a read-only list at `/staff/rooms`. Customers get a 403.

@@ -8,6 +8,7 @@ import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
 import com.hotel.reservation.room.model.Room;
+import com.hotel.reservation.room.model.RoomStatus;
 import com.hotel.reservation.room.model.RoomType;
 
 /**
@@ -30,6 +31,9 @@ public interface RoomRepository extends Repository<Room, Long> {
     boolean existsByRoomNumberAndIdNot(String roomNumber, Long id);
 
     long countByRoomTypeAndActiveTrue(RoomType type);
+
+    /** Rooms that can be booked: active and not out of service. */
+    long countByRoomTypeAndActiveTrueAndStatus(RoomType type, RoomStatus status);
 
     long count();
 }

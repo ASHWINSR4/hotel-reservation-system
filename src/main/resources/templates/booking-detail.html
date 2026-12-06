@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your booking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Booking</p>
+            <h1 th:text="${created} ? 'Thank you, your booking is made' : 'Your booking'">Your booking</h1>
+
+            <div class="alert alert-info" role="status" th:if="${created}">
+                Your booking reference is <strong th:text="${booking.reference}">BK-000001</strong>.
+                Please keep it.
+            </div>
+
+            <div class="card form-card">
+                <p>
+                    <span class="badge" th:classappend="${booking.status.name() == 'CANCELLED' ? 'badge-muted' : ''}"
+                          th:text="${booking.status.label}">Pending</span>
+                </p>
+                <dl class="summary-list">
+                    <dt>Reference</dt>
+                    <dd th:text="${booking.reference}">BK-000001</dd>
+                    <dt>Room type</dt>
+                    <dd th:text="${booking.roomType.name}">Standard</dd>
+                    <dt>Check-in</dt>
+                    <dd th:text="${#temporals.format(booking.checkIn, 'EEE d MMM yyyy')}">Mon 1 Jan 2026</dd>
+                    <dt>Check-out</dt>
+                    <dd th:text="${#temporals.format(booking.checkOut, 'EEE d MMM yyyy')}">Wed 3 Jan 2026</dd>
+                    <dt>Guests</dt>
+                    <dd th:text="${booking.guests}">2</dd>
+                    <dt>Nights</dt>
+                    <dd th:text="${booking.nights}">2</dd>
+                    <dt>Rate per night</dt>
+                    <dd th:text="${#numbers.formatDecimal(booking.nightlyRate, 1, 'COMMA', 2, 'POINT')}">100.00</dd>
+                    <dt>Total</dt>
+                    <dd class="price" th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 'COMMA', 2, 'POINT')}">200.00</dd>
+                    <dt th:if="${cancelledAt != null}">Cancelled</dt>
+                    <dd th:if="${cancelledAt != null}" th:text="${cancelledAt}">1 Jan 2026, 10:00</dd>
+                    <dt th:if="${cancelledAt != null}">Cancellation fee</dt>
+                    <dd th:if="${cancelledAt != null}"
+                        th:text="${#numbers.formatDecimal(booking.cancellationFee, 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+                </dl>
+                <p class="field-hint" th:if="${booking.status.name() == 'PENDING'}">
+                    This booking holds your room for <span th:text="${@bookingProperties.holdMinutes}">30</span>
+                    minutes. Payment comes in a later step.
+                </p>
+
+                <div class="form-actions">
+                    <a class="btn btn-outline" th:href="@{/bookings}">My bookings</a>
+                    <a class="btn btn-outline" th:if="${booking.cancellable}"
+                       th:href="@{/bookings/{id}/cancel(id=${booking.id})}">Cancel booking</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

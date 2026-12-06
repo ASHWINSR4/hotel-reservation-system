@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cancel booking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Booking</p>
+            <h1>Cancel this booking?</h1>
+
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
+            <div class="card form-card">
+                <dl class="summary-list">
+                    <dt>Reference</dt>
+                    <dd th:text="${quote.booking.reference}">BK-000001</dd>
+                    <dt>Room type</dt>
+                    <dd th:text="${quote.booking.roomType.name}">Standard</dd>
+                    <dt>Check-in</dt>
+                    <dd th:text="${#temporals.format(quote.booking.checkIn, 'EEE d MMM yyyy')}">Mon 1 Jan 2026</dd>
+                    <dt>Check-out</dt>
+                    <dd th:text="${#temporals.format(quote.booking.checkOut, 'EEE d MMM yyyy')}">Wed 3 Jan 2026</dd>
+                    <dt>Total</dt>
+                    <dd th:text="${#numbers.formatDecimal(quote.booking.totalAmount, 1, 'COMMA', 2, 'POINT')}">200.00</dd>
+                    <dt>Cancellation fee</dt>
+                    <dd class="price" th:text="${#numbers.formatDecimal(quote.fee, 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+                </dl>
+
+                <p th:if="${quote.free}">
+                    Cancelling is free until
+                    <strong th:text="${#temporals.format(quote.freeUntil, 'EEE d MMM yyyy, HH:mm')}">Sun 31 Dec 2025, 14:00</strong>.
+                </p>
+                <p th:unless="${quote.free}">
+                    Free cancellation ended on
+                    <strong th:text="${#temporals.format(quote.freeUntil, 'EEE d MMM yyyy, HH:mm')}">Sun 31 Dec 2025, 14:00</strong>,
+                    so cancelling now costs one night's rate.
+                </p>
+                <p class="field-hint">The fee is recorded on the booking. Nothing is charged or refunded yet.</p>
+
+                <form method="post" th:action="@{/bookings/{id}/cancel(id=${quote.booking.id})}">
+                    <input type="hidden" name="expectedFee" th:value="${quote.fee}">
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Yes, cancel this booking</button>
+                        <a class="btn btn-outline" th:href="@{/bookings}">Keep my booking</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

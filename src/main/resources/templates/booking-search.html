@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Find a room')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Book your stay</p>
+            <h1>Find a room</h1>
+            <p class="lead">Choose your dates and how many guests are coming.</p>
+
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
+            <div class="card">
+                <div class="alert alert-error" role="alert" th:if="${#fields.hasErrors('${form.*}')}">
+                    Please check the highlighted fields.
+                </div>
+                <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                     th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+
+                <form method="get" novalidate th:action="@{/bookings/search}" th:object="${form}">
+                    <div class="search-grid">
+                        <div class="field">
+                            <label for="checkIn">Check-in</label>
+                            <input type="date" th:field="*{checkIn}" required
+                                   aria-describedby="checkIn-error" th:attr="aria-invalid=${#fields.hasErrors('checkIn')}">
+                            <p class="field-error" id="checkIn-error" th:if="${#fields.hasErrors('checkIn')}" th:errors="*{checkIn}">Error</p>
+                        </div>
+                        <div class="field">
+                            <label for="checkOut">Check-out</label>
+                            <input type="date" th:field="*{checkOut}" required
+                                   aria-describedby="checkOut-error" th:attr="aria-invalid=${#fields.hasErrors('checkOut')}">
+                            <p class="field-error" id="checkOut-error" th:if="${#fields.hasErrors('checkOut')}" th:errors="*{checkOut}">Error</p>
+                        </div>
+                        <div class="field">
+                            <label for="guests">Guests</label>
+                            <input type="number" min="1" max="20" th:field="*{guests}" required
+                                   aria-describedby="guests-error" th:attr="aria-invalid=${#fields.hasErrors('guests')}">
+                            <p class="field-error" id="guests-error" th:if="${#fields.hasErrors('guests')}" th:errors="*{guests}">Error</p>
+                        </div>
+                        <div class="field">
+                            <button class="btn btn-block" type="submit">Search</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${offers != null}">
+                <h2 class="table-heading">Available rooms</h2>
+                <div class="card placeholder-note" th:if="${offers.empty}">
+                    <p>No room type sleeps that many guests. Try fewer guests, or book more than one stay.</p>
+                </div>
+                <ul class="offer-list" th:unless="${offers.empty}">
+                    <li class="card offer" th:each="o : ${offers}">
+                        <div class="offer-info">
+                            <h3 th:text="${o.roomType.name}">Standard</h3>
+                            <p th:if="${o.roomType.description != null}" th:text="${o.roomType.description}">Description</p>
+                            <p class="cell-note" th:if="${o.roomType.amenities != null}" th:text="${o.roomType.amenities}">Wi-Fi</p>
+                            <p class="cell-note" th:text="'Sleeps up to ' + ${o.roomType.maxGuests}">Sleeps up to 2</p>
+                        </div>
+                        <div class="offer-price">
+                            <p class="price" th:text="${#numbers.formatDecimal(o.total, 1, 'COMMA', 2, 'POINT')}">240.00</p>
+                            <p class="cell-note"
+                               th:text="'for ' + ${o.nights} + (${o.nights == 1} ? ' night' : ' nights') + ', ' + ${#numbers.formatDecimal(o.roomType.nightlyRate, 1, 'COMMA', 2, 'POINT')} + ' a night'">for 2 nights</p>
+                            <a class="btn" th:if="${o.available}"
+                               th:href="@{/bookings/review(roomTypeId=${o.roomType.id},checkIn=${form.checkIn},checkOut=${form.checkOut},guests=${form.guests})}"
+                               th:attr="aria-label='Book ' + ${o.roomType.name}">Book</a>
+                            <span class="badge badge-muted" th:unless="${o.available}">Not available</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
