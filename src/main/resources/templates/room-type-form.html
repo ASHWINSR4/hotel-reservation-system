@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${typeId == null ? 'Add room type' : 'Edit room type'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Management</p>
+            <h1 th:text="${typeId == null ? 'Add room type' : 'Edit room type'}">Add room type</h1>
+
+            <div class="card form-card">
+                <div class="alert alert-error" role="alert" th:if="${#fields.hasErrors('${form.*}')}">
+                    Please check the highlighted fields.
+                </div>
+                <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                     th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+
+                <form method="post" novalidate th:object="${form}"
+                      th:action="${typeId == null} ? @{/admin/room-types} : @{/admin/room-types/{id}(id=${typeId})}">
+                    <div class="field">
+                        <label for="name">Name</label>
+                        <input type="text" th:field="*{name}" maxlength="100" required autofocus
+                               aria-describedby="name-error" th:attr="aria-invalid=${#fields.hasErrors('name')}">
+                        <p class="field-error" id="name-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="description">Description (optional)</label>
+                        <textarea th:field="*{description}" rows="3" maxlength="1000"
+                                  aria-describedby="description-error" th:attr="aria-invalid=${#fields.hasErrors('description')}"></textarea>
+                        <p class="field-error" id="description-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="nightlyRate">Nightly rate</label>
+                        <input type="text" inputmode="decimal" th:field="*{nightlyRate}" required
+                               aria-describedby="nightlyRate-hint nightlyRate-error"
+                               th:attr="aria-invalid=${#fields.hasErrors('nightlyRate')}">
+                        <p class="field-hint" id="nightlyRate-hint" th:unless="${#fields.hasErrors('nightlyRate')}">More than 0, with up to 2 decimals, for example 120.00. Changes apply to new bookings only.</p>
+                        <p class="field-error" id="nightlyRate-error" th:if="${#fields.hasErrors('nightlyRate')}" th:errors="*{nightlyRate}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="maxGuests">Max guests</label>
+                        <input type="text" inputmode="numeric" th:field="*{maxGuests}" required
+                               aria-describedby="maxGuests-error" th:attr="aria-invalid=${#fields.hasErrors('maxGuests')}">
+                        <p class="field-error" id="maxGuests-error" th:if="${#fields.hasErrors('maxGuests')}" th:errors="*{maxGuests}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="amenities">Amenities (optional)</label>
+                        <input type="text" th:field="*{amenities}" maxlength="255"
+                               aria-describedby="amenities-hint amenities-error" th:attr="aria-invalid=${#fields.hasErrors('amenities')}">
+                        <p class="field-hint" id="amenities-hint" th:unless="${#fields.hasErrors('amenities')}">For example: Wi-Fi, air conditioning, minibar.</p>
+                        <p class="field-error" id="amenities-error" th:if="${#fields.hasErrors('amenities')}" th:errors="*{amenities}">Error</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Save</button>
+                        <a class="btn btn-outline" th:href="@{/admin/room-types}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

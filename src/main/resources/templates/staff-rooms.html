@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rooms')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Front desk</p>
+            <h1>Rooms</h1>
+            <p class="lead">A read-only view of the rooms and room types. Ask an admin to change them.</p>
+
+            <div class="page-actions">
+                <a class="btn btn-outline" th:href="@{/staff}">Front desk home</a>
+            </div>
+
+            <h2>Rooms</h2>
+            <div class="card placeholder-note" th:if="${rooms.empty}">
+                <p>There are no rooms yet.</p>
+            </div>
+            <div class="table-wrap" th:unless="${rooms.empty}" tabindex="0" role="region" aria-label="Rooms">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Room</th>
+                        <th scope="col">Floor</th>
+                        <th scope="col">Room type</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="room : ${rooms}">
+                        <td><strong th:text="${room.roomNumber}">101</strong></td>
+                        <td th:text="${room.floor}">1</td>
+                        <td th:text="${room.roomType.name}">Standard</td>
+                        <td>
+                            <span class="badge badge-muted" th:unless="${room.active}">Deactivated</span>
+                            <span class="badge" th:if="${room.active and room.status.name() == 'AVAILABLE'}"
+                                  th:text="${room.status.label}">Available</span>
+                            <span class="badge badge-warn" th:if="${room.active and room.status.name() != 'AVAILABLE'}"
+                                  th:text="${room.status.label}">Out of service</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="table-heading">Room types</h2>
+            <div class="card placeholder-note" th:if="${types.empty}">
+                <p>There are no room types yet.</p>
+            </div>
+            <div class="table-wrap" th:unless="${types.empty}" tabindex="0" role="region" aria-label="Room types">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Nightly rate</th>
+                        <th scope="col">Max guests</th>
+                        <th scope="col">Amenities</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="type : ${types}">
+                        <td>
+                            <strong th:text="${type.name}">Standard</strong>
+                            <span class="cell-note" th:if="${type.description != null}" th:text="${type.description}">Description</span>
+                        </td>
+                        <td class="nowrap" th:text="${#numbers.formatDecimal(type.nightlyRate, 1, 'COMMA', 2, 'POINT')}">100.00</td>
+                        <td th:text="${type.maxGuests}">2</td>
+                        <td th:text="${type.amenities}">Wi-Fi</td>
+                        <td>
+                            <span class="badge" th:if="${type.active}">Active</span>
+                            <span class="badge badge-muted" th:unless="${type.active}">Deactivated</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

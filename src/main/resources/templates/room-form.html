@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${roomId == null ? 'Add room' : 'Edit room'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Management</p>
+            <h1 th:text="${roomId == null ? 'Add room' : 'Edit room'}">Add room</h1>
+
+            <div class="card form-card">
+                <div class="alert alert-error" role="alert" th:if="${#fields.hasErrors('${form.*}')}">
+                    Please check the highlighted fields.
+                </div>
+                <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                     th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+
+                <p th:if="${types.empty}">There are no active room types. <a th:href="@{/admin/room-types/new}">Add a room type</a> first.</p>
+
+                <form method="post" novalidate th:object="${form}"
+                      th:action="${roomId == null} ? @{/admin/rooms} : @{/admin/rooms/{id}(id=${roomId})}">
+                    <div class="field">
+                        <label for="roomNumber">Room number</label>
+                        <input type="text" th:field="*{roomNumber}" maxlength="10" required autofocus
+                               aria-describedby="roomNumber-hint roomNumber-error"
+                               th:attr="aria-invalid=${#fields.hasErrors('roomNumber')}">
+                        <p class="field-hint" id="roomNumber-hint" th:unless="${#fields.hasErrors('roomNumber')}">Letters, numbers or dashes, for example 101 or A-12. Each number can be used once.</p>
+                        <p class="field-error" id="roomNumber-error" th:if="${#fields.hasErrors('roomNumber')}" th:errors="*{roomNumber}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="floor">Floor</label>
+                        <input type="text" inputmode="numeric" th:field="*{floor}" required
+                               aria-describedby="floor-error" th:attr="aria-invalid=${#fields.hasErrors('floor')}">
+                        <p class="field-error" id="floor-error" th:if="${#fields.hasErrors('floor')}" th:errors="*{floor}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="roomTypeId">Room type</label>
+                        <select th:field="*{roomTypeId}" required
+                                aria-describedby="roomTypeId-error" th:attr="aria-invalid=${#fields.hasErrors('roomTypeId')}">
+                            <option value="">Choose a room type</option>
+                            <option th:each="type : ${types}" th:value="${type.id}"
+                                    th:text="${type.name} + (${type.active} ? '' : ' (deactivated)')">Standard</option>
+                        </select>
+                        <p class="field-error" id="roomTypeId-error" th:if="${#fields.hasErrors('roomTypeId')}" th:errors="*{roomTypeId}">Error</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Save</button>
+                        <a class="btn btn-outline" th:href="@{/admin/rooms}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
