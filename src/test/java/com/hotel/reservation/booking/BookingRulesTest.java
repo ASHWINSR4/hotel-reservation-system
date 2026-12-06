@@ -155,7 +155,7 @@ class BookingRulesTest extends AbstractBookingTest {
     @Test
     void searchPricesTheStayAndFiltersByGuests() {
         RoomType suite = type("Suite", "250.00", 4);
-        room("S-1", suite);
+        room("SU-1", suite);
 
         var offers = bookings.search(day(2), day(5), 3);
 
