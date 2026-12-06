@@ -5,7 +5,17 @@ public enum AuditAction {
     SIGN_IN_SUCCEEDED("Signed in"),
     SIGN_IN_FAILED("Sign-in failed"),
     CUSTOMER_REGISTERED("Customer registered"),
-    PASSWORD_RESET_REQUESTED("Password reset requested");
+    PASSWORD_RESET_REQUESTED("Password reset requested"),
+    ROOM_TYPE_CREATED("Room type created"),
+    ROOM_TYPE_UPDATED("Room type updated"),
+    ROOM_TYPE_DEACTIVATED("Room type deactivated"),
+    ROOM_TYPE_REACTIVATED("Room type reactivated"),
+    ROOM_CREATED("Room created"),
+    ROOM_UPDATED("Room updated"),
+    ROOM_DEACTIVATED("Room deactivated"),
+    ROOM_REACTIVATED("Room reactivated"),
+    ROOM_MARKED_OUT_OF_SERVICE("Room marked out of service"),
+    ROOM_MARKED_AVAILABLE("Room marked available");
 
     private final String label;
 

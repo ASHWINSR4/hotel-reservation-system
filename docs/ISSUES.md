@@ -36,12 +36,12 @@ PRD references point to [PRD.md](PRD.md).
 
 ## M3: Room & Inventory (PRD 2.2)
 
-- [ ] Flow A: Add a room type (with nightly rate) `V1` `backend` `frontend`
-- [ ] Flow B: Edit and deactivate a room type `V1` `backend` `frontend`
-- [ ] Flow C: Add a room `V1` `backend` `frontend`
-- [ ] Flow D: Edit and deactivate a room, blocked when future reservations exist `V1` `backend` `frontend`
+- [x] Flow A: Add a room type (with nightly rate) `V1` `backend` `frontend`
+- [x] Flow B: Edit and deactivate a room type `V1` `backend` `frontend`
+- [x] Flow C: Add a room `V1` `backend` `frontend`
+- [ ] Flow D: Edit and deactivate a room, blocked when future reservations exist `V1` `backend` `frontend` (edit and deactivate are done; the reservation check comes with bookings)
 - [ ] Flow E: Block a room for a date range `V1` `backend` `frontend`
-- [ ] Room statuses: Available, Reserved, Occupied, Cleaning, Out of service `V1` `backend`
+- [ ] Room statuses: Available, Reserved, Occupied, Cleaning, Out of service `V1` `backend` (Available and Out of service are done)
 
 ## M4: Booking (PRD 2.4)
 

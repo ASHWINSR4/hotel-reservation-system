@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rooms')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Management</p>
+            <h1>Rooms</h1>
+            <p class="lead">Every room, its type and whether it can be used.</p>
+
+            <div class="alert alert-info" role="status" th:if="${message}" th:text="${message}">Saved.</div>
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
+            <div class="page-actions">
+                <a class="btn" th:href="@{/admin/rooms/new}">Add room</a>
+                <a class="btn btn-outline" th:href="@{/admin/room-types}">Room types</a>
+                <a class="btn btn-outline" th:href="@{/admin}">Admin home</a>
+            </div>
+
+            <div class="card placeholder-note" th:if="${rooms.empty}">
+                <p>There are no rooms yet. Add a room type first, then add rooms.</p>
+            </div>
+
+            <div class="table-wrap" th:unless="${rooms.empty}" tabindex="0" role="region" aria-label="Rooms">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Room</th>
+                        <th scope="col">Floor</th>
+                        <th scope="col">Room type</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="room : ${rooms}">
+                        <td><strong th:text="${room.roomNumber}">101</strong></td>
+                        <td th:text="${room.floor}">1</td>
+                        <td>
+                            <span th:text="${room.roomType.name}">Standard</span>
+                            <span class="cell-note" th:unless="${room.roomType.active}">Room type deactivated</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-muted" th:unless="${room.active}">Deactivated</span>
+                            <span class="badge" th:if="${room.active and room.status.name() == 'AVAILABLE'}"
+                                  th:text="${room.status.label}">Available</span>
+                            <span class="badge badge-warn" th:if="${room.active and room.status.name() != 'AVAILABLE'}"
+                                  th:text="${room.status.label}">Out of service</span>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-small btn-outline" th:href="@{/admin/rooms/{id}/edit(id=${room.id})}"
+                                   th:attr="aria-label='Edit room ' + ${room.roomNumber}">Edit</a>
+                                <form class="inline-form" method="post"
+                                      th:if="${room.active and room.status.name() == 'AVAILABLE'}"
+                                      th:action="@{/admin/rooms/{id}/out-of-service(id=${room.id})}">
+                                    <button class="btn btn-small btn-outline" type="submit"
+                                            th:attr="aria-label='Mark room ' + ${room.roomNumber} + ' out of service'">Mark out of service</button>
+                                </form>
+                                <form class="inline-form" method="post"
+                                      th:if="${room.active and room.status.name() != 'AVAILABLE'}"
+                                      th:action="@{/admin/rooms/{id}/available(id=${room.id})}">
+                                    <button class="btn btn-small btn-outline" type="submit"
+                                            th:attr="aria-label='Mark room ' + ${room.roomNumber} + ' available'">Mark available</button>
+                                </form>
+                                <form class="inline-form" method="post" th:if="${room.active}"
+                                      th:action="@{/admin/rooms/{id}/deactivate(id=${room.id})}">
+                                    <button class="btn btn-small btn-outline" type="submit"
+                                            th:attr="aria-label='Deactivate room ' + ${room.roomNumber}">Deactivate</button>
+                                </form>
+                                <form class="inline-form" method="post" th:unless="${room.active}"
+                                      th:action="@{/admin/rooms/{id}/reactivate(id=${room.id})}">
+                                    <button class="btn btn-small btn-outline" type="submit"
+                                            th:attr="aria-label='Reactivate room ' + ${room.roomNumber}">Reactivate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

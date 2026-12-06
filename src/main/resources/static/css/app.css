@@ -344,6 +344,39 @@ main {
     font-size: 0.8rem;
 }
 
+.page-actions,
+.form-actions,
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-actions { margin-block: 1.25rem; }
+
+.form-actions { margin-top: 1.5rem; }
+
+.form-card { max-width: 36rem; }
+
+.btn-small {
+    min-height: 36px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.badge-muted {
+    border-color: var(--muted);
+    color: var(--muted);
+}
+
+.badge-warn {
+    border-color: var(--error);
+    color: var(--error);
+}
+
+.table-heading { margin-top: 2.5rem; }
+
 .pagination {
     display: flex;
     flex-wrap: wrap;
@@ -412,8 +445,27 @@ main {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.field input:hover { border-color: var(--brown); }
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-sm);
+    background: var(--field-bg);
+    color: var(--brown);
+    font: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
 
+.field textarea { resize: vertical; }
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover { border-color: var(--brown); }
+
+.field select:focus,
+.field textarea:focus,
 .field input:focus {
     outline: none;
     border-color: var(--brown);
@@ -455,6 +507,8 @@ main {
     font-weight: 500;
 }
 
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"],
 .field input[aria-invalid="true"] {
     border-color: var(--error);
     border-width: 2px;
