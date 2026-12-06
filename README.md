@@ -2,7 +2,7 @@
 
 A hotel room reservation system built with Java and Spring Boot. Guests search, book, and pay for rooms. Hotel staff manage bookings, check-in and check-out, billing, and room inventory. The application is designed with Object-Oriented Programming principles: Encapsulation, Inheritance, Polymorphism, Abstraction, and Composition.
 
-> **Status:** project skeleton, sign in and the audit log are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
+> **Status:** project skeleton, sign in, the audit log and room inventory are in place; other features are not started. The full requirements are in [`docs/PRD.md`](docs/PRD.md).
 
 ## Scope
 
@@ -212,6 +212,15 @@ Admins see the log at `/admin/audit` (also linked from `/admin`), newest first, 
 - The log is append-only: the application has no way to edit or delete an entry.
 - Services add entries with `AuditService.record(...)`. Pass a short fixed description, and never passwords, hashes, tokens or card data. Text that looks like one of these is masked, but that is only a safety net.
 - A typed sign-in name or reset address that is not shaped like an email is not stored.
+
+### Rooms and room types
+
+Admins manage them at `/admin/room-types` and `/admin/rooms` (linked from `/admin`): add, edit, deactivate and reactivate, and mark a room out of service. Receptionists get a read-only list at `/staff/rooms`. Customers get a 403.
+
+- Nothing is ever deleted. A room type cannot be deactivated while it has active rooms.
+- Names and room numbers are unique, ignoring letter case. The nightly rate must be more than 0.
+- Every change is written to the audit log.
+- The `dev` profile seeds three room types (Standard, Deluxe, Suite) and nine rooms. No other profile seeds anything.
 
 ### Configuration
 
