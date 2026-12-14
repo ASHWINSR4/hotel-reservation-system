@@ -18,7 +18,8 @@ public enum AuditAction {
     ROOM_MARKED_AVAILABLE("Room marked available"),
     BOOKING_CREATED("Booking created"),
     BOOKING_CONFIRMED("Booking confirmed"),
-    BOOKING_CANCELLED("Booking cancelled");
+    BOOKING_CANCELLED("Booking cancelled"),
+    PAYMENT_PENDING_AT_HOTEL("Payment pending at hotel");
 
     private final String label;
 
