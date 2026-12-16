@@ -2,6 +2,8 @@ package com.hotel.reservation.payment.service;
 
 import java.util.Optional;
 
+import com.hotel.reservation.audit.AuditAction;
+import com.hotel.reservation.common.security.CurrentActor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +19,8 @@ import com.hotel.reservation.payment.model.PaymentEntryType;
 import com.hotel.reservation.payment.model.PaymentMethod;
 import com.hotel.reservation.payment.model.PaymentStatus;
 import com.hotel.reservation.payment.repository.PaymentRepository;
+import com.hotel.reservation.audit.AuditAction;
+import com.hotel.reservation.common.security.CurrentActor;
 /**
  * Takes payments for bookings. Payment rows are never edited or deleted;
  * a refund or reversal is a new row.
@@ -64,7 +68,23 @@ public class PaymentService {
                 idempotencyKey,
                 null,
                 null));
+
+
+        CurrentActor actor = CurrentActor.current();
+        audit.record(AuditAction.PAYMENT_PENDING_AT_HOTEL, actor.userId(), actor.email(),
+                "Payment", payment.getId(),
+                "Pay at hotel chosen for booking " + booking.getReference()
+                        + ", amount " + payment.getAmount());
+
+        bookingService.confirm(booking.getId());
+
         return payment;
+
+
+
+
+
+
     }
 
 
