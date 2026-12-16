@@ -1,20 +1,24 @@
-package com.hotel.reservation.payment.Service;
-
-import com.hotel.reservation.audit.AuditService;
-import com.hotel.reservation.booking.repository.BookingRepository;
-import com.hotel.reservation.booking.service.BookingService;
-import com.hotel.reservation.payment.model.Payment;
-import com.hotel.reservation.payment.repository.PaymentRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.stereotype.Service;
+package com.hotel.reservation.payment.service;
 
 import java.util.Optional;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.hotel.reservation.audit.AuditService;
+import com.hotel.reservation.booking.model.Booking;
+import com.hotel.reservation.booking.model.BookingStatus;
+import com.hotel.reservation.booking.repository.BookingRepository;
+import com.hotel.reservation.booking.service.BookingService;
+import com.hotel.reservation.common.exception.BusinessRuleException;
+import com.hotel.reservation.common.exception.ResourceNotFoundException;
+import com.hotel.reservation.payment.model.Payment;
+import com.hotel.reservation.payment.repository.PaymentRepository;
 /**
  * Takes payments for bookings. Payment rows are never edited or deleted;
  * a refund or reversal is a new row.
  */
-@Service
+@Service 
 public class PaymentService {
 
     private final PaymentRepository payments;
@@ -31,11 +35,25 @@ public class PaymentService {
     }
 
     @Transactional
-    public Payment payAtHotel(Long bookingId, String idempotencyKey){
+    public Payment payAtHotel(Long bookingId, String idempotencyKey) {
         Optional<Payment> existing = payments.findByIdempotencyKey(idempotencyKey);
-        if(existing.isPresent()) {
+        if (existing.isPresent()) {
             return existing.get();
         }
 
+        Optional<Booking> found = bookings.findWithDetailsById(bookingId);
+        if (found.isEmpty()) {
+            throw new ResourceNotFoundException("Booking not found");
+        }
+        Booking booking = found.get();
+
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BusinessRuleException("Only a pending booking can be paid for.");
+        }
+
         return null;
-    }}
+    }
+
+
+}
+
