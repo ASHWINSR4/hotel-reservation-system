@@ -13,6 +13,9 @@ import com.hotel.reservation.booking.service.BookingService;
 import com.hotel.reservation.common.exception.BusinessRuleException;
 import com.hotel.reservation.common.exception.ResourceNotFoundException;
 import com.hotel.reservation.payment.model.Payment;
+import com.hotel.reservation.payment.model.PaymentEntryType;
+import com.hotel.reservation.payment.model.PaymentMethod;
+import com.hotel.reservation.payment.model.PaymentStatus;
 import com.hotel.reservation.payment.repository.PaymentRepository;
 /**
  * Takes payments for bookings. Payment rows are never edited or deleted;
@@ -51,7 +54,17 @@ public class PaymentService {
             throw new BusinessRuleException("Only a pending booking can be paid for.");
         }
 
-        return null;
+        Payment payment = payments.saveAndFlush(new Payment(
+                booking,
+                PaymentEntryType.PAYMENT,
+                PaymentMethod.PAY_AT_HOTEL,
+                PaymentStatus.PENDING_AT_HOTEL,
+                booking.getTotalAmount(),
+                null,
+                idempotencyKey,
+                null,
+                null));
+        return payment;
     }
 
 
