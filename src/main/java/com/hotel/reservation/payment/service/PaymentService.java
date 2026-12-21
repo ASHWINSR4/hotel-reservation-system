@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.hotel.reservation.audit.AuditAction;
 import com.hotel.reservation.common.security.CurrentActor;
+import com.hotel.reservation.payment.processor.PaymentOutcome;
 import com.hotel.reservation.payment.processor.PaymentProcessor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -95,6 +96,60 @@ public class  PaymentService {
         }
         throw new BusinessRuleException("No processor found for payment method: " + method);
     }
+
+
+    @Transactional
+    public Payment pay(Long bookingId, PaymentMethod method, String idempotencyKey, String paymentToken) {
+        Optional<Payment> existing = payments.findByIdempotencyKey(idempotencyKey);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
+        Optional<Booking> found = bookings.findWithDetailsById(bookingId);
+        if (found.isEmpty()) {
+            throw new ResourceNotFoundException("Booking not found");
+        }
+        Booking booking = found.get();
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BusinessRuleException("Only a pending booking can be paid for.");
+        }
+
+        PaymentProcessor processor = processorFor(method);
+        PaymentOutcome outcome = processor.process(booking.getTotalAmount(), paymentToken);
+
+        Payment payment = payments.saveAndFlush(new Payment(
+                booking,
+                PaymentEntryType.PAYMENT,
+                method,
+                outcome.status(),
+                booking.getTotalAmount(),
+                outcome.gatewayReference(),
+                idempotencyKey,
+                outcome.failureReason(),
+                null));
+
+        CurrentActor actor = CurrentActor.current();
+        audit.record(auditActionFor(outcome.status()), actor.userId(), actor.email(),
+                "Payment", payment.getId(),
+                method.getLabel() + " payment for booking " + booking.getReference()
+                        + ": " + outcome.status().getLabel() + ", amount " + payment.getAmount());
+
+        if (outcome.status() != PaymentStatus.FAILED) {
+            bookingService.confirm(booking.getId());
+        }
+        return payment;
+    }
+
+    private static AuditAction auditActionFor(PaymentStatus status) {
+        if (status == PaymentStatus.SUCCEEDED) {
+            return AuditAction.PAYMENT_SUCCEEDED;
+        }
+        if (status == PaymentStatus.FAILED) {
+            return AuditAction.PAYMENT_FAILED;
+        }
+        return AuditAction.PAYMENT_PENDING_AT_HOTEL;
+    }
+
 
 
 
