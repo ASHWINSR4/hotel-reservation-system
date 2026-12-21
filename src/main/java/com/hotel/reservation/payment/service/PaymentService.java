@@ -1,9 +1,11 @@
 package com.hotel.reservation.payment.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.hotel.reservation.audit.AuditAction;
 import com.hotel.reservation.common.security.CurrentActor;
+import com.hotel.reservation.payment.processor.PaymentProcessor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,19 +28,21 @@ import com.hotel.reservation.common.security.CurrentActor;
  * a refund or reversal is a new row.
  */
 @Service 
-public class PaymentService {
+public class  PaymentService {
 
     private final PaymentRepository payments;
     private final BookingRepository bookings;
     private final BookingService bookingService;
     private final AuditService audit;
+    private final List<PaymentProcessor> processors;
 
     PaymentService(PaymentRepository payments, BookingRepository bookings,
-                   BookingService bookingService, AuditService audit) {
+                   BookingService bookingService, AuditService audit, List<PaymentProcessor> processors) {
         this.payments = payments;
         this.bookings = bookings;
         this.bookingService = bookingService;
         this.audit = audit;
+        this.processors = processors;
     }
 
     @Transactional
@@ -79,13 +83,25 @@ public class PaymentService {
         bookingService.confirm(booking.getId());
 
         return payment;
-
-
-
-
-
-
     }
+
+    private PaymentProcessor processorFor(PaymentMethod method){
+        for (int i = 0; i < processors.size(); i++){
+            PaymentProcessor processor = processors.get(i);
+            if(processor.getMethod() == method){
+                return processor;
+
+            }
+        }
+        throw new BusinessRuleException("No processor found for payment method: " + method);
+    }
+
+
+
+
+
+
+
 
 
 }
