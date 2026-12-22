@@ -21,7 +21,8 @@ public enum AuditAction {
     BOOKING_CANCELLED("Booking cancelled"),
     PAYMENT_PENDING_AT_HOTEL("Payment pending at hotel"),
     PAYMENT_SUCCEEDED("Payment succeeded"),
-    PAYMENT_FAILED("Payment failed");
+    PAYMENT_FAILED("Payment failed"),
+    PAYMENT_REFUNDED("Payment refunded");
 
     private final String label;
 
