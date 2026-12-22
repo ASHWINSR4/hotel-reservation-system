@@ -34,6 +34,7 @@ import com.hotel.reservation.payment.model.Payment;
 import com.hotel.reservation.payment.model.PaymentEntryType;
 import com.hotel.reservation.payment.model.PaymentMethod;
 import com.hotel.reservation.payment.model.PaymentStatus;
+import com.hotel.reservation.payment.processor.CardPaymentProcessor;
 import com.hotel.reservation.payment.repository.PaymentRepository;
 import com.hotel.reservation.room.model.Room;
 import com.hotel.reservation.room.model.RoomType;
@@ -135,6 +136,61 @@ class PaymentServiceTest {
         List<AuditLog> entries = auditFor("Payment", payment.getId());
         assertThat(entries).hasSize(1);
         assertThat(entries.get(0).getAction()).isEqualTo(AuditAction.PAYMENT_PENDING_AT_HOTEL);
+    }
+
+    @Test
+    void aCardPaymentWithANormalTokenSucceedsAndConfirmsTheBooking() {
+        Payment payment = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        assertThat(bookings.getMine(booking.getId()).getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+    }
+
+    @Test
+    void aDeclinedCardPaymentIsSavedAsFailedAndTheBookingStaysPending() {
+        Payment payment = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1",
+                CardPaymentProcessor.DECLINE_TOKEN);
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.FAILED);
+        assertThat(payment.getReason()).isNotBlank();
+        assertThat(payments.findByBookingIdOrderByIdAsc(booking.getId())).hasSize(1);
+        assertThat(bookings.getMine(booking.getId()).getStatus()).isEqualTo(BookingStatus.PENDING);
+    }
+
+    @Test
+    void aPayPalPaymentWithANormalTokenSucceedsAndConfirmsTheBooking() {
+        Payment payment = paymentService.pay(booking.getId(), PaymentMethod.PAYPAL, "key-1", "tok_paypal");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        assertThat(bookings.getMine(booking.getId()).getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+    }
+
+    @Test
+    void payingTwiceWithTheSameKeyReturnsTheSamePaymentAndNoSecondRow() {
+        Payment first = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+        Payment second = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+
+        assertThat(second.getId()).isEqualTo(first.getId());
+        assertThat(payments.findByBookingIdOrderByIdAsc(booking.getId())).hasSize(1);
+    }
+
+    @Test
+    void aSuccessfulCardPaymentWritesAPaymentSucceededAuditEntry() {
+        Payment payment = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+
+        List<AuditLog> entries = auditFor("Payment", payment.getId());
+        assertThat(entries).hasSize(1);
+        assertThat(entries.get(0).getAction()).isEqualTo(AuditAction.PAYMENT_SUCCEEDED);
+    }
+
+    @Test
+    void aDeclinedCardPaymentWritesAPaymentFailedAuditEntry() {
+        Payment payment = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1",
+                CardPaymentProcessor.DECLINE_TOKEN);
+
+        List<AuditLog> entries = auditFor("Payment", payment.getId());
+        assertThat(entries).hasSize(1);
+        assertThat(entries.get(0).getAction()).isEqualTo(AuditAction.PAYMENT_FAILED);
     }
 
     /** Audit entries about one record, newest first. Reading the log is for admins, so this switches briefly. */
