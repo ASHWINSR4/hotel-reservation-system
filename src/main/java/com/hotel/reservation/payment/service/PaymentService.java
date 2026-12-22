@@ -113,6 +113,52 @@ public class PaymentService {
         return AuditAction.PAYMENT_PENDING_AT_HOTEL;
     }
 
+    @Transactional
+    public Booking cancelAndRefund(Long bookingId) {
+        Booking booking = bookingService.cancel(bookingId);
+
+        List<Payment> all = payments.findByBookingIdOrderByIdAsc(bookingId);
+
+        Payment paid = null;
+        for (int i = 0; i < all.size(); i++) {
+            Payment p = all.get(i);
+            if (p.getEntryType() == PaymentEntryType.PAYMENT) {
+                if (p.getStatus() == PaymentStatus.SUCCEEDED) {
+                    paid = p;
+                }
+            }
+        }
+        if (paid == null) {
+            return booking;
+        }
+        java.math.BigDecimal fee = booking.getCancellationFee();
+        java.math.BigDecimal refundAmount = paid.getAmount().subtract(fee);
+
+        if (refundAmount.signum() <= 0) {
+            return booking;
+        }
+
+        Payment refund = payments.saveAndFlush(new Payment(
+                booking,
+                PaymentEntryType.REFUND,
+                paid.getMethod(),
+                PaymentStatus.SUCCEEDED,
+                refundAmount,
+                null,
+                "refund-" + paid.getId(),
+                "Booking cancelled",
+                paid));
+
+        CurrentActor actor = CurrentActor.current();
+        audit.record(AuditAction.PAYMENT_REFUNDED, actor.userId(), actor.email(),
+                "Payment", refund.getId(),
+                "Refund of " + refund.getAmount() + " for booking " + booking.getReference()
+                        + " (cancellation fee " + fee + ")");
+
+
+        return booking;
+    }
+
 
 }
 

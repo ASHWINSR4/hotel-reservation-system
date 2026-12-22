@@ -55,6 +55,8 @@ class PaymentServiceTest {
 
     private static final Instant NOW = Instant.parse("2030-06-10T04:00:00Z");
     private static final LocalDate TODAY = LocalDate.of(2030, 6, 10);
+    /** Check-in on day 5 is 14:00 on 15 June in Colombo, so free cancellation ends at 08:30 UTC on 14 June. */
+    private static final Instant FREE_UNTIL = Instant.parse("2030-06-14T08:30:00Z");
 
     @Autowired
     private PaymentService paymentService;
@@ -191,6 +193,82 @@ class PaymentServiceTest {
         List<AuditLog> entries = auditFor("Payment", payment.getId());
         assertThat(entries).hasSize(1);
         assertThat(entries.get(0).getAction()).isEqualTo(AuditAction.PAYMENT_FAILED);
+    }
+
+    @Test
+    void cancellingEarlyAfterACardPaymentRefundsTheFullAmount() {
+        Payment paid = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+
+        Booking cancelled = paymentService.cancelAndRefund(booking.getId());
+
+        assertThat(cancelled.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+        List<Payment> rows = payments.findByBookingIdOrderByIdAsc(booking.getId());
+        assertThat(rows).hasSize(2);
+        Payment refund = rows.get(1);
+        assertThat(refund.getEntryType()).isEqualTo(PaymentEntryType.REFUND);
+        assertThat(refund.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        assertThat(refund.getMethod()).isEqualTo(PaymentMethod.CARD);
+        assertThat(refund.getAmount()).isEqualByComparingTo(paid.getAmount());
+        assertThat(refund.getRelatedPayment().getId()).isEqualTo(paid.getId());
+    }
+
+    @Test
+    void cancellingLateAfterACardPaymentRefundsTheAmountMinusTheFee() {
+        Payment paid = paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+        when(clock.instant()).thenReturn(FREE_UNTIL.plusSeconds(1));
+
+        Booking cancelled = paymentService.cancelAndRefund(booking.getId());
+
+        Payment refund = payments.findByBookingIdOrderByIdAsc(booking.getId()).get(1);
+        assertThat(cancelled.getCancellationFee()).isEqualByComparingTo("100.00");
+        assertThat(refund.getAmount()).isEqualByComparingTo(paid.getAmount().subtract(cancelled.getCancellationFee()));
+    }
+
+    @Test
+    void cancellingAfterPayAtHotelCreatesNoRefund() {
+        paymentService.payAtHotel(booking.getId(), "key-1");
+
+        Booking cancelled = paymentService.cancelAndRefund(booking.getId());
+
+        assertThat(cancelled.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+        List<Payment> rows = payments.findByBookingIdOrderByIdAsc(booking.getId());
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).getStatus()).isEqualTo(PaymentStatus.PENDING_AT_HOTEL);
+    }
+
+    @Test
+    void cancellingAfterADeclinedCardPaymentCreatesNoRefund() {
+        paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", CardPaymentProcessor.DECLINE_TOKEN);
+
+        Booking cancelled = paymentService.cancelAndRefund(booking.getId());
+
+        assertThat(cancelled.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+        List<Payment> rows = payments.findByBookingIdOrderByIdAsc(booking.getId());
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).getStatus()).isEqualTo(PaymentStatus.FAILED);
+    }
+
+    @Test
+    void aRefundWritesAPaymentRefundedAuditEntry() {
+        paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+        paymentService.cancelAndRefund(booking.getId());
+
+        Payment refund = payments.findByBookingIdOrderByIdAsc(booking.getId()).get(1);
+        List<AuditLog> entries = auditFor("Payment", refund.getId());
+        assertThat(entries).hasSize(1);
+        assertThat(entries.get(0).getAction()).isEqualTo(AuditAction.PAYMENT_REFUNDED);
+    }
+
+    @Test
+    void cancellingTwiceFailsAndLeavesOnlyOneRefund() {
+        paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+        paymentService.cancelAndRefund(booking.getId());
+
+        assertThatThrownBy(() -> paymentService.cancelAndRefund(booking.getId()))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThat(payments.findByBookingIdOrderByIdAsc(booking.getId()))
+                .filteredOn(p -> p.getEntryType() == PaymentEntryType.REFUND)
+                .hasSize(1);
     }
 
     /** Audit entries about one record, newest first. Reading the log is for admins, so this switches briefly. */
