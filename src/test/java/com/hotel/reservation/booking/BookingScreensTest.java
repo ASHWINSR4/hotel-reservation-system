@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -33,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.hotel.reservation.booking.model.Booking;
 import com.hotel.reservation.booking.model.BookingStatus;
 import com.hotel.reservation.booking.repository.BookingRepository;
+import com.hotel.reservation.payment.model.PaymentMethod;
+import com.hotel.reservation.payment.service.PaymentService;
 import com.hotel.reservation.room.model.Room;
 import com.hotel.reservation.room.model.RoomType;
 import com.hotel.reservation.room.repository.RoomRepository;
@@ -65,6 +69,8 @@ class BookingScreensTest {
     private BookingRepository bookingRepository;
     @Autowired
     private PasswordEncoder encoder;
+    @Autowired
+    private PaymentService paymentService;
 
     private UserProfile alice;
     private UserProfile bob;
@@ -362,6 +368,25 @@ class BookingScreensTest {
         mvc.perform(get("/bookings/" + mine.getId()).with(as(alice)))
                 .andExpect(content().string(containsString("Cancelled")))
                 .andExpect(content().string(not(containsString("Cancel booking"))));
+    }
+
+    @Test
+    void cancellingAPaidBookingRefundsItAndSaysSo() throws Exception {
+        Booking mine = save(alice, 5, 7);
+        AppUserDetails principal = new AppUserDetails(alice);
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()));
+        try {
+            paymentService.pay(mine.getId(), PaymentMethod.CARD, "screen-key-1", "tok_visa");
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        mvc.perform(post("/bookings/" + mine.getId() + "/cancel").with(as(alice)).with(csrf())
+                        .param("expectedFee", "0.00"))
+                .andExpect(redirectedUrl("/bookings"))
+                .andExpect(flash().attribute("message", "Booking " + mine.getReference()
+                        + " was cancelled. There is no cancellation fee. Refunded: 200.00."));
     }
 
     @Test
