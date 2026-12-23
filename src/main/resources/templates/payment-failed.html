@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment failed')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Payment</p>
+            <h1>Your payment did not go through</h1>
+
+            <div class="alert alert-error" role="alert">
+                <span th:text="${reason}">The card was declined.</span>
+            </div>
+
+            <div class="card form-card">
+                <p>
+                    Nothing was charged. Your booking <strong th:text="${booking.reference}">BK-000001</strong>
+                    is still waiting for payment.
+                </p>
+                <p>
+                    Choose another method: you can try again with the same method, pay with a different one
+                    (Card, PayPal or Pay at hotel), or leave the booking and come back later.
+                </p>
+                <div class="form-actions">
+                    <a class="btn" th:href="@{/bookings/{id}/pay(id=${booking.id})}">Try again</a>
+                    <a class="btn btn-outline" th:href="@{/bookings/{id}(id=${booking.id})}">Back to my booking</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

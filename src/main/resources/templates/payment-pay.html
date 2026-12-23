@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pay for your booking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="eyebrow">Payment</p>
+            <h1>Pay for your booking</h1>
+
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
+            <div class="card form-card">
+                <dl class="summary-list">
+                    <dt>Reference</dt>
+                    <dd th:text="${booking.reference}">BK-000001</dd>
+                    <dt>Check-in</dt>
+                    <dd th:text="${#temporals.format(booking.checkIn, 'EEE d MMM yyyy')}">Mon 1 Jan 2026</dd>
+                    <dt>Check-out</dt>
+                    <dd th:text="${#temporals.format(booking.checkOut, 'EEE d MMM yyyy')}">Wed 3 Jan 2026</dd>
+                    <dt>Total</dt>
+                    <dd class="price" th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 'COMMA', 2, 'POINT')}">200.00</dd>
+                </dl>
+
+                <form method="post" th:action="@{/bookings/{id}/pay(id=${booking.id})}">
+                    <input type="hidden" name="idempotencyKey" th:value="${idempotencyKey}">
+
+                    <fieldset class="choice-group">
+                        <legend>Payment method</legend>
+                        <label class="choice" th:each="m, stat : ${methods}">
+                            <input type="radio" name="method" th:value="${m.name()}" th:checked="${stat.first}" required>
+                            <span th:text="${m.label}">Card</span>
+                        </label>
+                    </fieldset>
+
+                    <label class="choice">
+                        <input type="checkbox" name="simulateDecline" value="true">
+                        <span>Simulate a declined payment</span>
+                    </label>
+                    <p class="field-hint">
+                        This is a test: no real money moves, and no card number is asked for or kept.
+                        The tick box only applies to Card and PayPal.
+                    </p>
+
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Confirm payment</button>
+                        <a class="btn btn-outline" th:href="@{/bookings/{id}(id=${booking.id})}">Back to my booking</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

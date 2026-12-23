@@ -25,6 +25,7 @@ import com.hotel.reservation.booking.service.BookingRuleException;
 import com.hotel.reservation.booking.service.BookingService;
 import com.hotel.reservation.booking.service.CancellationQuote;
 import com.hotel.reservation.common.config.HotelProperties;
+import com.hotel.reservation.payment.service.PaymentService;
 
 /** The customer's booking screens. Only customers reach /bookings/** (see SecurityConfig). */
 @Controller
@@ -34,11 +35,14 @@ class BookingController {
     private static final String SEARCH = "redirect:/bookings/search";
 
     private final BookingService bookings;
+    private final PaymentService payments;
     private final SmartValidator validator;
     private final DateTimeFormatter timeFormat;
 
-    BookingController(BookingService bookings, SmartValidator validator, HotelProperties hotel) {
+    BookingController(BookingService bookings, PaymentService payments, SmartValidator validator,
+            HotelProperties hotel) {
         this.bookings = bookings;
+        this.payments = payments;
         this.validator = validator;
         String zone = hotel.getTimeZone();
         ZoneId hotelZone = zone == null || zone.isBlank() ? ZoneOffset.UTC : ZoneId.of(zone);
@@ -104,6 +108,7 @@ class BookingController {
             Model model) {
         Booking booking = bookings.getMine(id);
         model.addAttribute("booking", booking);
+        model.addAttribute("summary", payments.summaryFor(id));
         model.addAttribute("created", created != null);
         model.addAttribute("cancelledAt",
                 booking.getCancelledAt() == null ? null : timeFormat.format(booking.getCancelledAt()));
@@ -136,9 +141,11 @@ class BookingController {
                         + ". Please check it and confirm again.");
                 return "redirect:/bookings/" + id + "/cancel";
             }
-            Booking booking = bookings.cancel(id);
+            Booking booking = payments.cancelAndRefund(id);
+            BigDecimal refunded = payments.summaryFor(id).refunded();
             flash.addFlashAttribute("message", "Booking " + booking.getReference() + " was cancelled. "
-                    + (quote.isFree() ? "There is no cancellation fee." : "Cancellation fee: " + quote.fee() + "."));
+                    + (quote.isFree() ? "There is no cancellation fee." : "Cancellation fee: " + quote.fee() + ".")
+                    + (refunded.signum() > 0 ? " Refunded: " + refunded + "." : ""));
         } catch (BookingRuleException e) {
             flash.addFlashAttribute("error", e.getMessage());
         }

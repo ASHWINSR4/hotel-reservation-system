@@ -271,6 +271,80 @@ class PaymentServiceTest {
                 .hasSize(1);
     }
 
+    @Test
+    void anotherCustomerCannotPayForMyBookingAndNoPaymentIsCreated() {
+        long bookingId = booking.getId();
+        UserProfile bob = users.save(
+                new UserProfile("Test bob", "bob@test.example", null, "not-a-real-hash", Role.CUSTOMER));
+        AppUserDetails principal = new AppUserDetails(bob);
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()));
+
+        assertThatThrownBy(() -> paymentService.pay(bookingId, PaymentMethod.CARD, "key-1", "tok_visa"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Booking not found");
+        assertThat(payments.findByBookingIdOrderByIdAsc(bookingId)).isEmpty();
+    }
+
+    @Test
+    void theSummaryOfAnUnpaidBookingIsTheWholeTotalOutstanding() {
+        PaymentSummary summary = paymentService.summaryFor(booking.getId());
+
+        assertThat(summary.paid()).isEqualByComparingTo("0.00");
+        assertThat(summary.refunded()).isEqualByComparingTo("0.00");
+        assertThat(summary.outstanding()).isEqualByComparingTo(booking.getTotalAmount());
+        assertThat(summary.payments()).isEmpty();
+    }
+
+    @Test
+    void theSummaryOfACardPaidBookingHasNothingOutstanding() {
+        paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+
+        PaymentSummary summary = paymentService.summaryFor(booking.getId());
+
+        assertThat(summary.paid()).isEqualByComparingTo(booking.getTotalAmount());
+        assertThat(summary.refunded()).isEqualByComparingTo("0.00");
+        assertThat(summary.outstanding()).isEqualByComparingTo("0.00");
+        assertThat(summary.payments()).hasSize(1);
+    }
+
+    @Test
+    void theSummaryOfAPaidThenCancelledBookingShowsTheRefundAndNothingOutstanding() {
+        paymentService.pay(booking.getId(), PaymentMethod.CARD, "key-1", "tok_visa");
+        paymentService.cancelAndRefund(booking.getId());
+
+        PaymentSummary summary = paymentService.summaryFor(booking.getId());
+
+        assertThat(summary.paid()).isEqualByComparingTo(booking.getTotalAmount());
+        assertThat(summary.refunded()).isEqualByComparingTo(booking.getTotalAmount());
+        assertThat(summary.outstanding()).isEqualByComparingTo("0.00");
+        assertThat(summary.payments()).hasSize(2);
+    }
+
+    @Test
+    void theSummaryAfterPayAtHotelStillHasTheWholeTotalOutstanding() {
+        paymentService.payAtHotel(booking.getId(), "key-1");
+
+        PaymentSummary summary = paymentService.summaryFor(booking.getId());
+
+        assertThat(summary.paid()).isEqualByComparingTo("0.00");
+        assertThat(summary.outstanding()).isEqualByComparingTo(booking.getTotalAmount());
+        assertThat(summary.payments()).hasSize(1);
+    }
+
+    @Test
+    void anotherCustomerCannotReadMySummary() {
+        long bookingId = booking.getId();
+        UserProfile bob = users.save(
+                new UserProfile("Test bob", "bob@test.example", null, "not-a-real-hash", Role.CUSTOMER));
+        AppUserDetails principal = new AppUserDetails(bob);
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()));
+
+        assertThatThrownBy(() -> paymentService.summaryFor(bookingId))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
     /** Audit entries about one record, newest first. Reading the log is for admins, so this switches briefly. */
     private List<AuditLog> auditFor(String entityType, Long entityId) {
         Authentication before = SecurityContextHolder.getContext().getAuthentication();

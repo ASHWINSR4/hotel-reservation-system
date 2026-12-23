@@ -19,6 +19,7 @@ import com.hotel.reservation.payment.repository.PaymentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,6 +74,10 @@ public class PaymentService {
             throw new ResourceNotFoundException("Booking not found");
         }
         Booking booking = found.get();
+        Long me = CurrentActor.current().userId();
+        if (me == null || !booking.getCustomer().getId().equals(me)) {
+            throw new ResourceNotFoundException("Booking not found");
+        }
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new BusinessRuleException("Only a pending booking can be paid for.");
         }
@@ -159,6 +164,30 @@ public class PaymentService {
         return booking;
     }
 
+    /** The money on the customer's own booking. Someone else's booking looks the same as one that does not exist. */
+    @Transactional(readOnly = true)
+    public PaymentSummary summaryFor(Long bookingId) {
+        Booking booking = bookingService.getMine(bookingId);
+        List<Payment> all = payments.findByBookingIdOrderByIdAsc(bookingId);
+
+        BigDecimal paid = BigDecimal.ZERO.setScale(2);
+        BigDecimal refunded = BigDecimal.ZERO.setScale(2);
+        for (Payment p : all) {
+            if (p.getStatus() != PaymentStatus.SUCCEEDED) {
+                continue;
+            }
+            if (p.getEntryType() == PaymentEntryType.PAYMENT) {
+                paid = paid.add(p.getAmount());
+            } else if (p.getEntryType() == PaymentEntryType.REFUND) {
+                refunded = refunded.add(p.getAmount());
+            }
+        }
+
+        BigDecimal outstanding = booking.getStatus() == BookingStatus.CANCELLED
+                ? BigDecimal.ZERO.setScale(2)
+                : booking.getTotalAmount().subtract(paid.subtract(refunded));
+        return new PaymentSummary(paid, refunded, outstanding, all);
+    }
 
 }
 

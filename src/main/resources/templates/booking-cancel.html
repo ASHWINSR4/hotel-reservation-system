@@ -37,7 +37,7 @@
                     <strong th:text="${#temporals.format(quote.freeUntil, 'EEE d MMM yyyy, HH:mm')}">Sun 31 Dec 2025, 14:00</strong>,
                     so cancelling now costs one night's rate.
                 </p>
-                <p class="field-hint">The fee is recorded on the booking. Nothing is charged or refunded yet.</p>
+                <p class="field-hint">The fee is recorded on the booking. If you have paid by card or PayPal, the rest is refunded to you.</p>
 
                 <form method="post" th:action="@{/bookings/{id}/cancel(id=${quote.booking.id})}">
                     <input type="hidden" name="expectedFee" th:value="${quote.fee}">

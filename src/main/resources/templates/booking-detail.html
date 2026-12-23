@@ -15,6 +15,9 @@
                 Please keep it.
             </div>
 
+            <div class="alert alert-info" role="status" th:if="${message}" th:text="${message}">Done.</div>
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
             <div class="card form-card">
                 <p>
                     <span class="badge" th:classappend="${booking.status.name() == 'CANCELLED' ? 'badge-muted' : ''}"
@@ -45,10 +48,45 @@
                 </dl>
                 <p class="field-hint" th:if="${booking.status.name() == 'PENDING'}">
                     This booking holds your room for <span th:text="${@bookingProperties.holdMinutes}">30</span>
-                    minutes. Payment comes in a later step.
+                    minutes. Pay to confirm it.
                 </p>
 
+                <h2>Payment</h2>
+                <dl class="summary-list">
+                    <dt>Paid</dt>
+                    <dd th:text="${#numbers.formatDecimal(summary.paid, 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+                    <dt>Refunded</dt>
+                    <dd th:text="${#numbers.formatDecimal(summary.refunded, 1, 'COMMA', 2, 'POINT')}">0.00</dd>
+                    <dt>Outstanding</dt>
+                    <dd class="price" th:text="${#numbers.formatDecimal(summary.outstanding, 1, 'COMMA', 2, 'POINT')}">200.00</dd>
+                </dl>
+                <p class="field-hint" th:if="${summary.payments.empty}">No payments yet.</p>
+                <div class="table-wrap" th:unless="${summary.payments.empty}" tabindex="0" role="region" aria-label="Payments">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Type</th>
+                            <th scope="col">Method</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Reason</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${summary.payments}">
+                            <td th:text="${p.entryType.label}">Payment</td>
+                            <td th:text="${p.method.label}">Card</td>
+                            <td th:text="${p.status.label}">Succeeded</td>
+                            <td class="nowrap" th:text="${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">200.00</td>
+                            <td th:text="${p.reason}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
                 <div class="form-actions">
+                    <a class="btn" th:if="${booking.status.name() == 'PENDING'}"
+                       th:href="@{/bookings/{id}/pay(id=${booking.id})}">Pay now</a>
                     <a class="btn btn-outline" th:href="@{/bookings}">My bookings</a>
                     <a class="btn btn-outline" th:if="${booking.cancellable}"
                        th:href="@{/bookings/{id}/cancel(id=${booking.id})}">Cancel booking</a>
