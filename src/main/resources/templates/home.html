@@ -2,28 +2,52 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Home')}"></head>
-<body>
+<body class="page-home nav-home">
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main id="main">
-    <section class="hero">
-        <div class="container">
-            <p class="eyebrow">Welcome</p>
-            <h1 class="hero-title" th:text="${@hotelProperties.name}">Hotel Name</h1>
-            <p class="lead" sec:authorize="!isAuthenticated()">
-                A calm place to rest. Sign in to manage your stay.
-            </p>
-            <p class="lead" sec:authorize="isAuthenticated()">
-                Welcome, <span th:text="${#authentication.principal.displayName}">Guest</span>.
-                You are signed in.
-            </p>
-            <div class="hero-actions" sec:authorize="!isAuthenticated()">
-                <a class="btn" th:href="@{/login}">Sign in</a>
+    <section class="hero-screen" aria-labelledby="hero-title">
+        <img class="hero-photo" th:src="@{/images/hero.jpg}" width="1920" height="1280" fetchpriority="high"
+             alt="A warmly lit restaurant hall with soft white ceiling lights, wooden booths and a chequered floor"
+             onerror="this.hidden=true">
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="container hero-inner">
+            <h1 class="hero-headline" id="hero-title">Book Your Comfort Room Today.</h1>
+
+            <div class="hero-side">
+                <div class="hero-text">
+                    <p sec:authorize="isAuthenticated()">
+                        Welcome, <span th:text="${#authentication.principal.displayName}">Guest</span>.
+                        You are signed in.
+                    </p>
+                    <p>Comfortable rooms, warm service and a calm place to rest. Choose your dates and stay with us.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-light" th:href="@{/bookings/search}"
+                           sec:authorize="!hasAnyRole('RECEPTIONIST','ADMIN')">Find a room</a>
+                        <a class="btn btn-ghost-light" th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in</a>
+                        <a class="btn btn-light" th:href="@{/staff}"
+                           sec:authorize="hasAnyRole('RECEPTIONIST','ADMIN')">Front desk</a>
+                    </div>
+                </div>
+
+                <figure class="hero-round">
+                    <div class="hero-round-photo">
+                        <img th:src="@{/images/room.jpg}" width="1920" height="1280"
+                             alt="A bright double bedroom with crimson cushions and a balcony looking over green hills"
+                             onerror="this.hidden=true">
+                    </div>
+                    <ul class="hero-dots" aria-label="What we care about">
+                        <li><span class="dot-label">Comfort</span></li>
+                        <li><span class="dot-label">Calm</span></li>
+                        <li><span class="dot-label">Care</span></li>
+                    </ul>
+                </figure>
             </div>
         </div>
     </section>
 
-    <section class="section">
+    <section class="search-band" sec:authorize="hasRole('CUSTOMER') or !isAuthenticated()">
         <div class="container">
             <div class="card" sec:authorize="hasRole('CUSTOMER')">
                 <h2>Find a room</h2>
@@ -51,7 +75,76 @@
             <div class="card placeholder-note" sec:authorize="!isAuthenticated()">
                 <h2>Book a room</h2>
                 <p>Register or sign in to search for rooms and book your stay.</p>
+                <div class="form-actions">
+                    <a class="btn" th:href="@{/register}">Register</a>
+                    <a class="btn btn-outline" th:href="@{/login}">Sign in</a>
+                </div>
             </div>
+        </div>
+    </section>
+
+    <section class="section home-section" id="facilities" aria-labelledby="facilities-title">
+        <div class="container split">
+            <div>
+                <p class="eyebrow">Facilities</p>
+                <h2 id="facilities-title">Rest, swim and take in the view</h2>
+                <p class="lead">
+                    A rooftop pool above the treetops, a bright restaurant and quiet corners to unwind.
+                    This is placeholder text: the hotel will describe its facilities here.
+                </p>
+                <ul class="facts">
+                    <li>Rooftop pool</li>
+                    <li>Restaurant</li>
+                    <li>Free Wi-Fi</li>
+                </ul>
+            </div>
+            <figure class="split-media">
+                <img th:src="@{/images/facilities.jpg}" width="1920" height="1280" loading="lazy"
+                     alt="The rooftop swimming pool and a wooden deck behind a glass rail, with the bay and palm trees beyond"
+                     onerror="this.hidden=true">
+            </figure>
+        </div>
+    </section>
+
+    <section class="section home-section home-section-alt" id="wedding" aria-labelledby="wedding-title">
+        <div class="container split split-reverse">
+            <div>
+                <p class="eyebrow">Wedding</p>
+                <h2 id="wedding-title">Celebrate under an open sky</h2>
+                <p class="lead">
+                    Our rooftop terrace is a lovely place for a wedding, a reception or a family celebration.
+                    This is placeholder text: the hotel will describe its events here.
+                </p>
+                <ul class="facts">
+                    <li>Rooftop terrace</li>
+                    <li>Private dining</li>
+                    <li>Event planning</li>
+                </ul>
+            </div>
+            <figure class="split-media">
+                <img th:src="@{/images/events.jpg}" width="1920" height="1280" loading="lazy"
+                     alt="The rooftop terrace with woven lounge chairs, potted plants and string lights on terracotta tiles"
+                     onerror="this.hidden=true">
+            </figure>
+        </div>
+    </section>
+
+    <section class="section home-section home-section-dark" id="around-us" aria-labelledby="around-title">
+        <div class="container split">
+            <div>
+                <p class="eyebrow">Around Us</p>
+                <h2 id="around-title">Easy to find, close to everything</h2>
+                <p class="lead">
+                    We are near the water, the market and the town centre.
+                    This is placeholder text: the hotel will describe its surroundings here.
+                </p>
+                <p>Find us at <span th:text="${@hotelProperties.address}">123 Placeholder Street, City</span>.</p>
+            </div>
+            <figure class="split-media">
+                <img th:src="@{/images/building.jpg}" width="1920" height="1280" loading="lazy"
+                     alt="The hotel building from the street, with a flowered entrance arch and climbing plants on the balconies"
+                     onerror="this.hidden=true">
+            </figure>
         </div>
     </section>
 </main>

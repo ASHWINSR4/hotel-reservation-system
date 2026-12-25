@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${roomId == null ? 'Add room' : 'Edit room'})}"></head>
-<body>
+<body class="nav-admin">
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main id="main">
