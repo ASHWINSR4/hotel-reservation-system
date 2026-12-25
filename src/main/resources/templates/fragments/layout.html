@@ -8,17 +8,23 @@
     <header th:replace="~{fragments/layout :: header}"></header>
     <footer th:replace="~{fragments/layout :: footer}"></footer>
   The hotel name comes from app.hotel.name in application.properties.
+
+  The active item in the pill navigation is set by a class on <body>:
+    nav-home, nav-rooms, nav-bookings, nav-signin, nav-staff, nav-admin
+  The home page also has class page-home, which lets the header float over the photo.
 -->
 
 <head th:fragment="head(title)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1B1614">
     <title th:text="${title} + ' | ' + ${@hotelProperties.name}">Page | Hotel Name</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap">
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/site.js}"></script>
 </head>
 
 <body>
@@ -33,21 +39,42 @@
     <div class="container main-bar">
         <a class="brand" th:href="@{/}" th:text="${@hotelProperties.name}">Hotel Name</a>
 
-        <nav class="site-nav" aria-label="Main">
-            <a class="nav-link" th:href="@{/}">Home</a>
-            <a class="nav-link" th:href="@{/bookings}" sec:authorize="hasRole('CUSTOMER')">My bookings</a>
-            <a class="nav-link" th:href="@{/staff}" sec:authorize="hasAnyRole('RECEPTIONIST','ADMIN')">Front desk</a>
-            <a class="nav-link" th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
-        </nav>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            <span>Menu</span>
+        </button>
 
-        <div class="header-actions">
-            <a class="btn btn-outline" th:href="@{/register}" sec:authorize="!isAuthenticated()">Register</a>
-            <a class="btn" th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in</a>
-            <span sec:authorize="isAuthenticated()" class="signed-in-as"
-                  th:text="${#authentication.principal.displayName}">Guest name</span>
-            <form class="inline-form" sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                <button class="btn btn-outline" type="submit">Sign out</button>
-            </form>
+        <div class="site-menu" id="site-menu">
+            <nav class="site-nav" aria-label="Main">
+                <a class="nav-link" data-nav="home" th:href="@{/}">Home</a>
+                <a class="nav-link" data-nav="rooms" th:href="@{/bookings/search}">Rooms</a>
+                <a class="nav-link" data-nav="facilities" th:href="@{/#facilities}">Facilities</a>
+                <a class="nav-link" data-nav="wedding" th:href="@{/#wedding}">Wedding</a>
+                <a class="nav-link" data-nav="around" th:href="@{/#around-us}">Around Us</a>
+                <a class="nav-link" data-nav="bookings" th:href="@{/bookings}" sec:authorize="hasRole('CUSTOMER')">My bookings</a>
+                <a class="nav-link" data-nav="staff" th:href="@{/staff}" sec:authorize="hasAnyRole('RECEPTIONIST','ADMIN')">Front desk</a>
+                <a class="nav-link" data-nav="admin" th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
+                <a class="nav-link" data-nav="signin" th:href="@{/login}" sec:authorize="!isAuthenticated()">Sign in</a>
+            </nav>
+
+            <div class="header-actions">
+                <a class="header-link" th:href="@{/register}" sec:authorize="!isAuthenticated()">Register</a>
+                <span sec:authorize="isAuthenticated()" class="signed-in-as"
+                      th:text="${#authentication.principal.displayName}">Guest name</span>
+                <form class="inline-form" sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                    <button class="btn btn-outline btn-small" type="submit">Sign out</button>
+                </form>
+                <a class="btn btn-book" th:href="@{/bookings/search}"
+                   sec:authorize="!hasAnyRole('RECEPTIONIST','ADMIN')">
+                    Book now
+                    <span class="btn-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M3 8h10M9 4l4 4-4 4"/>
+                        </svg>
+                    </span>
+                </a>
+            </div>
         </div>
     </div>
 </header>
@@ -58,7 +85,18 @@
             <h2 th:text="${@hotelProperties.name}">Hotel Name</h2>
             <p>A quiet place to stay.</p>
         </div>
+        <nav aria-label="Footer">
+            <h3>Explore</h3>
+            <ul class="footer-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/bookings/search}">Rooms</a></li>
+                <li><a th:href="@{/#facilities}">Facilities</a></li>
+                <li><a th:href="@{/#wedding}">Wedding</a></li>
+                <li><a th:href="@{/#around-us}">Around Us</a></li>
+            </ul>
+        </nav>
         <address>
+            <h3>Contact</h3>
             <p th:text="${@hotelProperties.address}">123 Placeholder Street, City</p>
             <p><a th:href="'tel:' + ${@hotelProperties.phoneLink}" th:text="${@hotelProperties.phone}">+00 000 000 0000</a></p>
             <p><a th:href="'mailto:' + ${@hotelProperties.email}" th:text="${@hotelProperties.email}">hello@example.com</a></p>
